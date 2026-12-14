@@ -1,10 +1,6 @@
 <p align="center">
   <a href="https://ruchir321.github.io">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
-      <img alt="Ruchir Attri: Applied ML and AI Systems Engineer" src="./assets/hero-light.svg" width="860" />
-    </picture>
+    <img alt="Ruchir Attri: Applied ML and AI Systems Engineer" src="./assets/hero-dark.svg" width="860" />
   </a>
 </p>
 
@@ -27,11 +23,7 @@
 ### Live telemetry
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/telemetry-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/telemetry-light.svg" />
-    <img alt="Live GitHub telemetry and 52-week contribution cadence" src="./assets/telemetry-light.svg" width="860" />
-  </picture>
+  <img alt="Live GitHub telemetry and 52-week contribution cadence" src="./assets/telemetry-dark.svg" width="860" />
 </p>
 
 ---
@@ -40,11 +32,7 @@
 
 <p align="center">
   <a href="https://ruchir321.github.io/projects/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/systems-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/systems-light.svg" />
-      <img alt="Three engineering pillars: Civic and MCP Tooling, Quant and Supply Chain, Applied ML and Agents" src="./assets/systems-light.svg" width="860" />
-    </picture>
+    <img alt="Three engineering pillars: Civic and MCP Tooling, Quant and Supply Chain, Applied ML and Agents" src="./assets/systems-dark.svg" width="860" />
   </a>
 </p>
 
