@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 256" width="860" height="256" role="img" aria-labelledby="title desc">
+  <title id="title">Ruchir Attri | Three engineering pillars</title>
+  <desc id="desc">An MCP hub routes open data queries. A tracker follows a factor curve above freight volumes. A neural network activates above a LAB colorization sweep.</desc>
+  <style>
+    svg { fill: #0E1015; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .mono { font: 10px 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .head { letter-spacing: 1.4px; white-space: pre; }
+    .muted { fill: #555B66; }
+    .eyebrow { font-size: 9.5px; letter-spacing: .8px; fill: #1E40AF; }
+    .title { font: bold 16px Georgia, 'Times New Roman', serif; }
+    .metric { font-size: 11px; fill: #3B4049; }
+    .panel { fill: #FDFDFB; stroke: #D6D8DC; }
+    .link { stroke: #B2B6BE; fill: none; }
+    .pulse { animation: radar 3s ease-out infinite; }
+    .sweep { animation: colorize 6s ease-in-out infinite; }
+    @keyframes radar { from { r: 21px; opacity: .65 } to { r: 38px; opacity: 0 } }
+    @keyframes colorize { 0%, 100% { transform: translateX(0) } 45%, 55% { transform: translateX(220px) } }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse, .motion { display: none; }
+      .sweep { animation: none; transform: translateX(150px); }
+    }
+  </style>
+  <defs>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r=".8" fill="#B2B6BE" opacity=".52"/>
+    </pattern>
+    <g id="card">
+      <rect width="262" height="188" rx="8" class="panel"/>
+      <rect x="10" y="10" width="242" height="84" rx="6" fill="#ECECE7" stroke="#D6D8DC"/>
+      <rect x="10" y="10" width="242" height="84" rx="6" fill="url(#grid)"/>
+      <path d="M14 157.5H248" stroke="#D6D8DC"/>
+    </g>
+    <radialGradient id="glow">
+      <stop stop-color="#1E40AF" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#1E40AF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="area" x2="0" y2="1">
+      <stop stop-color="#1E40AF" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#1E40AF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lab">
+      <stop stop-color="#1E40AF"/>
+      <stop offset=".32" stop-color="#057A55"/>
+      <stop offset=".66" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#D98A2B"/>
+    </linearGradient>
+    <linearGradient id="gray">
+      <stop stop-color="#555B66"/>
+      <stop offset="1" stop-color="#D6D8DC"/>
+    </linearGradient>
+    <clipPath id="strip"><rect x="11" y="63" width="220" height="11" rx="3"/></clipPath>
+    <clipPath id="plot"><rect x="8" y="4" width="226" height="72"/></clipPath>
+    <path id="factor" d="M11 49 C24 49 26 36 39 40 S56 48 69 32 S87 19 99 27 S118 42 133 26 S154 11 165 18 S181 34 196 23 S214 21 231 9"/>
+  </defs>
+
+  <rect x=".5" y=".5" width="859" height="255" rx="10" fill="#F5F5F2" stroke="#D6D8DC"/>
+  <path d="M0 36.5H860" stroke="#D6D8DC"/>
+  <text x="20" y="22" class="mono head">PLATE 03  //  SYSTEMS SPECIMEN  //  THREE ENGINEERING PILLARS</text>
+  <text x="840" y="22" class="mono muted" text-anchor="end">12 INTERACTIVE LABS AT RUCHIR321.GITHUB.IO</text>
+
+  <g transform="translate(20 50)">
+    <use href="#card"/>
+    <g transform="translate(10 10)">
+      <path d="M60 42H121L182 19M121 42L182 65" fill="none" stroke="#A5B8F0" stroke-width="1.5"/>
+      <circle class="pulse" cx="121" cy="42" r="29" fill="none" stroke="#1E40AF"/>
+      <g transform="translate(60 42)">
+        <circle class="motion" r="2.7" fill="#1E40AF">
+          <animateMotion path="M0 0H61" dur="2.6s" begin="-1s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <g transform="translate(121 42)">
+        <circle class="motion" r="2.7" fill="#057A55">
+          <animateMotion path="M0 0L61 -23" dur="2.6s" begin="-2.3s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <g transform="translate(121 42)">
+        <circle class="motion" r="2.7" fill="#7C3AED">
+          <animateMotion path="M0 0L61 23" dur="2.6s" begin="-1.8s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <g class="mono" text-anchor="middle">
+        <rect x="12" y="32" width="48" height="20" rx="5" fill="#FDFDFB" stroke="#B2B6BE"/>
+        <text x="36" y="45.5">CKAN</text>
+        <rect x="182" y="9" width="48" height="20" rx="5" fill="#FDFDFB" stroke="#B2B6BE"/>
+        <text x="206" y="22.5">GBFS</text>
+        <rect x="182" y="55" width="48" height="20" rx="5" fill="#FDFDFB" stroke="#B2B6BE"/>
+        <text x="206" y="68.5">BM25</text>
+        <circle cx="121" cy="42" r="20" fill="#E8EEFC" stroke="#1E40AF" stroke-width="1.5"/>
+        <text x="121" y="46" fill="#1E40AF" font-size="12" font-weight="bold">MCP</text>
+      </g>
+    </g>
+    <text x="14" y="111" class="mono eyebrow">01 / CIVIC &amp; MCP TOOLING</text>
+    <text x="14" y="131" class="title">Open Data &amp; Civic Tech</text>
+    <text x="14" y="148" class="mono muted">ckan-mcp-server, world-bicycle-day</text>
+    <text x="14" y="176" class="metric">8 async MCP tools · 39.9K thefts mapped</text>
+  </g>
+
+  <g transform="translate(299 50)">
+    <use href="#card"/>
+    <g transform="translate(10 10)">
+      <path d="M11 18.5H231M11 36.5H231M11 54.5H231" stroke="#D6D8DC" opacity=".65"/>
+      <path d="M11 49 C24 49 26 36 39 40 S56 48 69 32 S87 19 99 27 S118 42 133 26 S154 11 165 18 S181 34 196 23 S214 21 231 9 V55H11Z" fill="url(#area)"/>
+      <path d="M11 47Q74 44 121 36T231 30" stroke="#D98A2B" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+      <use href="#factor" fill="none" stroke="#1E40AF" stroke-width="2" stroke-linecap="round"/>
+      <path stroke="#057A55" stroke-width="5" opacity=".82" d="M12.5 75v-5 M19.5 75v-8 M26.5 75v-6 M33.5 75v-10 M40.5 75v-7 M47.5 75v-12 M54.5 75v-9 M61.5 75v-4 M68.5 75v-7 M75.5 75v-12 M82.5 75v-16 M89.5 75v-11 M96.5 75v-8 M103.5 75v-9 M110.5 75v-13 M117.5 75v-7 M124.5 75v-5 M131.5 75v-8 M138.5 75v-13 M145.5 75v-17 M152.5 75v-12 M159.5 75v-9 M166.5 75v-11 M173.5 75v-15 M180.5 75v-10 M187.5 75v-7 M194.5 75v-12 M201.5 75v-16 M208.5 75v-10 M215.5 75v-14 M222.5 75v-18 M229.5 75v-13"/>
+      <g clip-path="url(#plot)" class="motion">
+        <g>
+          <animateMotion dur="7s" begin="-4.4s" repeatCount="indefinite"><mpath href="#factor"/></animateMotion>
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.95;1" dur="7s" begin="-4.4s" repeatCount="indefinite"/>
+          <path d="M0 -60V80" stroke="#1E40AF" opacity=".62"/>
+          <circle r="10" fill="url(#glow)"/>
+          <circle r="3.5" fill="#1E40AF" stroke="#FDFDFB" stroke-width="1.5"/>
+        </g>
+      </g>
+    </g>
+    <text x="14" y="111" class="mono eyebrow">02 / QUANT &amp; SUPPLY CHAIN</text>
+    <text x="14" y="131" class="title">Pricing, Trade &amp; MILP</text>
+    <text x="14" y="148" class="mono muted">Betting-Against-Beta, freight-flow</text>
+    <text x="14" y="176" class="metric">93 yrs CRSP · 605 MILP trials · StatCan</text>
+  </g>
+
+  <g transform="translate(578 50)">
+    <use href="#card"/>
+    <g transform="translate(10 10)">
+      <path class="link" d="M28 14L121 10 M28 14L121 25 M28 14L121 40 M28 14L121 55 M28 32L121 10 M28 32L121 25 M28 32L121 40 M28 32L121 55 M28 50L121 10 M28 50L121 25 M28 50L121 40 M28 50L121 55 M121 10L214 19 M121 10L214 46 M121 25L214 19 M121 25L214 46 M121 40L214 19 M121 40L214 46 M121 55L214 19 M121 55L214 46"/>
+      <g transform="translate(28 14)">
+        <circle class="motion" r="2.6" fill="#1E40AF">
+          <animateMotion path="M0 0L93 26L186 5" dur="3.6s" begin="-0.3s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <g transform="translate(28 50)">
+        <circle class="motion" r="2.6" fill="#7C3AED">
+          <animateMotion path="M0 0L93 -25L186 -4" dur="3.6s" begin="-1.2s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <g transform="translate(28 32)">
+        <circle class="motion" r="2.6" fill="#1E40AF">
+          <animateMotion path="M0 0L93 -22L186 -13" dur="3.6s" begin="-2.1s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <g transform="translate(28 32)">
+        <circle class="motion" r="2.6" fill="#7C3AED">
+          <animateMotion path="M0 0L93 23L186 14" dur="3.6s" begin="-3s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <g stroke="#1E40AF" fill="#FDFDFB" stroke-width="1.5">
+        <circle cx="28" cy="14" r="4"/>
+        <circle cx="28" cy="32" r="4"/>
+        <circle cx="28" cy="50" r="4"/>
+      </g>
+      <g stroke="#7C3AED" fill="#FDFDFB" stroke-width="1.5">
+        <circle cx="121" cy="10" r="4"/>
+        <circle cx="121" cy="25" r="4"/>
+        <circle cx="121" cy="40" r="4"/>
+        <circle cx="121" cy="55" r="4"/>
+      </g>
+      <g stroke="#057A55" fill="#FDFDFB" stroke-width="1.5">
+        <circle cx="214" cy="19" r="4"/>
+        <circle cx="214" cy="46" r="4"/>
+      </g>
+      <g clip-path="url(#strip)">
+        <rect x="11" y="63" width="220" height="11" fill="url(#lab)"/>
+        <g class="sweep" transform="translate(150 0)">
+          <rect x="11" y="63" width="220" height="11" fill="url(#gray)"/>
+          <path d="M11 63V74" stroke="#FDFDFB" stroke-width="2"/>
+        </g>
+      </g>
+    </g>
+    <text x="14" y="111" class="mono eyebrow">03 / APPLIED ML &amp; AGENTS</text>
+    <text x="14" y="131" class="title">Deep Learning &amp; DAGs</text>
+    <text x="14" y="148" class="mono muted">image-colorization-lab, GPT, Agentic</text>
+    <text x="14" y="176" class="metric">26.87 dB PSNR · 33.8M GPT · 18-pkg DAG</text>
+  </g>
+</svg>
