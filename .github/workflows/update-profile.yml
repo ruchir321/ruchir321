@@ -1,0 +1,40 @@
+name: Update GitHub Profile Telemetry
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-telemetry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch live GitHub stats and regenerate telemetry SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.PROFILE_STATS_TOKEN || github.token }}
+          GITHUB_USERNAME: ruchir321
+        run: |
+          python3 scripts/generate_telemetry.py --fetch
+
+      - name: Commit and push updated telemetry plates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/telemetry-light.svg assets/telemetry-dark.svg
+          if git diff --cached --quiet; then
+            echo "No telemetry changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: refresh live telemetry plates"
+          git push

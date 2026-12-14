@@ -125,7 +125,7 @@
     <text x="596" y="246" class="muted">TORONTO OPEN DATA</text>
   </g>
   <g font-size="11.5">
-    <text x="28" y="264">+60% NLP accuracy, ~K/mo AWS saved</text>
+    <text x="28" y="264">+60% NLP accuracy, ~$3K/mo AWS saved</text>
     <text x="312" y="264">14M client records, 250+ features, SHAP</text>
     <text x="596" y="264">Honorable Mention, CKAN MCP Server</text>
   </g>
