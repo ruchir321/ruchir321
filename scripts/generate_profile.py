@@ -236,7 +236,7 @@ def clean_commit_headline(headline: str) -> str:
 
 def format_rows_short(rows: int) -> str:
     if rows >= 1_000_000:
-        return f"{rows / 1_000_000:.1f}M+"
+        return f"{(rows // 100_000) / 10:.1f}M+"
     if rows >= 1_000:
         return f"{rows / 1_000:.1f}K"
     return f"{rows:,}"
@@ -687,7 +687,7 @@ def render_telemetry_svg(cache: dict[str, Any], theme: Theme) -> str:
     .ledger-val {{ font-size: 11px; font-weight: 700; fill: {t.ink}; }}
     .lang-name {{ font-size: 11px; fill: {t.secondary}; }}
     .lang-val {{ font-size: 10.5px; font-weight: 700; fill: {t.ink}; }}
-    .pulse {{ animation: status-ping 2.8s ease-out infinite; transform-origin: 711px 17px; }}
+    .pulse {{ animation: status-ping 2.8s ease-out infinite; transform-origin: 731px 17px; }}
     .sheen {{ animation: bar-sweep 7s ease-in-out infinite; }}
     @keyframes status-ping {{ 0% {{ opacity: 0.75; transform: scale(1); }} 75%, 100% {{ opacity: 0; transform: scale(2.8); }} }}
     @keyframes bar-sweep {{ 0%, 35% {{ transform: translateX(0); }} 85%, 100% {{ transform: translateX(276px); }} }}
@@ -714,10 +714,10 @@ def render_telemetry_svg(cache: dict[str, Any], theme: Theme) -> str:
 
   <!-- Top rail -->
   <text class="mono rail" x="20" y="21"><tspan fill="{t.accent_text}" font-weight="700">PLATE 02</tspan>  &#xB7;  LIVE ENGINEERING &amp; CIVIC LEDGER</text>
-  <rect x="698" y="7" width="182" height="20" rx="10" fill="{t.teal_soft}"/>
-  <circle class="pulse" cx="711" cy="17" r="3.4" fill="{t.teal}"/>
-  <circle cx="711" cy="17" r="3" fill="{t.teal}"/>
-  <text class="mono" x="722" y="20.5" font-size="9.2" font-weight="700" fill="{t.teal}" letter-spacing="0.45">SYNCED {escape(synced_date)} UTC</text>
+  <rect x="718" y="7" width="162" height="20" rx="10" fill="{t.teal_soft}"/>
+  <circle class="pulse" cx="731" cy="17" r="3.4" fill="{t.teal}"/>
+  <circle cx="731" cy="17" r="3" fill="{t.teal}"/>
+  <text class="mono" x="741" y="20.5" font-size="9.2" font-weight="700" fill="{t.teal}" letter-spacing="0.45">SYNCED {escape(synced_date)} UTC</text>
 
   <!-- Panel 1: 52-Week Shipping Cadence -->
   <rect class="panel" x="20" y="46" width="314" height="194" rx="8"/>
@@ -792,7 +792,7 @@ def render_live_feed_markdown(cache: dict[str, Any]) -> str:
 
     for commit in commits:
         repo = clean_prose(commit["repo"], max_len=36)
-        title = clean_prose(commit["title"], max_len=74)
+        title = clean_prose(commit["title"], max_len=78)
         rows.append((commit["date"], "Code", f"[`{repo}`]({commit['url']}): {title}"))
 
     rows.sort(key=lambda r: (r[0], r[1]), reverse=True)

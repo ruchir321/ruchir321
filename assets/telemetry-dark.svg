@@ -16,7 +16,7 @@
     .ledger-val { font-size: 11px; font-weight: 700; fill: #F4F3EE; }
     .lang-name { font-size: 11px; fill: #C9C8C0; }
     .lang-val { font-size: 10.5px; font-weight: 700; fill: #F4F3EE; }
-    .pulse { animation: status-ping 2.8s ease-out infinite; transform-origin: 711px 17px; }
+    .pulse { animation: status-ping 2.8s ease-out infinite; transform-origin: 731px 17px; }
     .sheen { animation: bar-sweep 7s ease-in-out infinite; }
     @keyframes status-ping { 0% { opacity: 0.75; transform: scale(1); } 75%, 100% { opacity: 0; transform: scale(2.8); } }
     @keyframes bar-sweep { 0%, 35% { transform: translateX(0); } 85%, 100% { transform: translateX(276px); } }
@@ -43,10 +43,10 @@
 
   <!-- Top rail -->
   <text class="mono rail" x="20" y="21"><tspan fill="#F58A67" font-weight="700">PLATE 02</tspan>  &#xB7;  LIVE ENGINEERING &amp; CIVIC LEDGER</text>
-  <rect x="698" y="7" width="182" height="20" rx="10" fill="#122926"/>
-  <circle class="pulse" cx="711" cy="17" r="3.4" fill="#2DD4BF"/>
-  <circle cx="711" cy="17" r="3" fill="#2DD4BF"/>
-  <text class="mono" x="722" y="20.5" font-size="9.2" font-weight="700" fill="#2DD4BF" letter-spacing="0.45">SYNCED 2026-12-27 UTC</text>
+  <rect x="718" y="7" width="162" height="20" rx="10" fill="#122926"/>
+  <circle class="pulse" cx="731" cy="17" r="3.4" fill="#2DD4BF"/>
+  <circle cx="731" cy="17" r="3" fill="#2DD4BF"/>
+  <text class="mono" x="741" y="20.5" font-size="9.2" font-weight="700" fill="#2DD4BF" letter-spacing="0.45">SYNCED 2026-12-27 UTC</text>
 
   <!-- Panel 1: 52-Week Shipping Cadence -->
   <rect class="panel" x="20" y="46" width="314" height="194" rx="8"/>

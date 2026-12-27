@@ -52,7 +52,7 @@ Turning complex operational, financial, and civic data into auditable dashboards
 <!-- live-feed:start -->
 | Date | Track | Entry |
 | :--- | :--- | :--- |
-| `2026-12-27` | Code | [`tothedata-open-data-lab`](https://github.com/ruchir321/tothedata-open-data-lab/commit/d40c979): chore(data): refresh Toronto CKAN lab data (557 packages, 8454 active... |
+| `2026-12-27` | Code | [`tothedata-open-data-lab`](https://github.com/ruchir321/tothedata-open-data-lab/commit/d40c979): chore(data): refresh Toronto CKAN lab data (557 packages, 8454 active STRs) |
 | `2026-12-27` | Code | [`ruchir321.github.io`](https://github.com/ruchir321/ruchir321.github.io/commit/32d34b3): ci(deploy): harden Cloudflare bundle checks, strict-ssl, dry-run parity... |
 | `2026-12-27` | Code | [`ckan-mcp-server`](https://github.com/ruchir321/ckan-mcp-server/commit/7e151f3): Merged PR #7: pr6 local hybrid rerank |
 | `2026-12-24` | Writing | [Deleting 46% of an AI-Written Codebase (and 62% of Its Tests) in 3 Days](https://tothedata.org/writing/deleting-46-percent-ai-codebase/) |

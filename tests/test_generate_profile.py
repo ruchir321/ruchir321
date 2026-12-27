@@ -172,6 +172,12 @@ class TestGenerateProfile(unittest.TestCase):
         ckan_commit = next(c for c in summary["recent_commits"] if c["repo"] == "ckan-mcp-server")
         self.assertTrue(ckan_commit["title"].startswith("Merged PR #7:"))
 
+    def test_format_rows_short_floors_lower_bound(self) -> None:
+        self.assertEqual(gp.format_rows_short(11_747_206), "11.7M+")
+        self.assertEqual(gp.format_rows_short(11_750_001), "11.7M+")
+        self.assertEqual(gp.format_rows_short(11_799_999), "11.7M+")
+        self.assertEqual(gp.format_rows_short(11_800_000), "11.8M+")
+
     def test_parse_toronto_atlas(self) -> None:
         parsed = gp.parse_toronto_atlas(SAMPLE_TORONTO_LAB)
         self.assertEqual(parsed["ckan_packages"], 557)

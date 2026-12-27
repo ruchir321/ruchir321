@@ -58,10 +58,11 @@ jobs:
           fi
 
           WORKTREE_DIR="$(mktemp -d)"
+          git branch -D assets-publish >/dev/null 2>&1 || true
           git worktree add --detach "$WORKTREE_DIR"
           (
             cd "$WORKTREE_DIR"
-            git checkout --orphan assets
+            git checkout --orphan assets-publish
             git rm -rf . >/dev/null 2>&1 || true
             cp "$STAGE_DIR"/*.svg .
             git add header-light.svg header-dark.svg telemetry-light.svg telemetry-dark.svg
@@ -72,10 +73,11 @@ jobs:
               git config user.name "github-actions[bot]"
               git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
               git commit -m "chore(assets): refresh dual-theme Spatial Civic Atlas SVGs"
-              git push --force origin assets
+              git push --force origin HEAD:refs/heads/assets
             fi
           )
           git worktree remove --force "$WORKTREE_DIR"
+          git branch -D assets-publish >/dev/null 2>&1 || true
           rm -rf "$STAGE_DIR" "$WORKTREE_DIR"
 
       - name: Commit README and cache to main only when changed
