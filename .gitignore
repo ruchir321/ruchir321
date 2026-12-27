@@ -1,5 +1,7 @@
 data/*
 !data/telemetry_cache.json
+!data/toronto_atlas_geometry.json
+!data/embedded_fonts.json
 preview.html
 __pycache__/
 *.pyc

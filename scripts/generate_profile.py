@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Generate Spatial Civic Atlas dual-theme SVGs and live Markdown feed for ruchir321."""
+"""Generate Living Isometric Toronto Civic Atlas and Kinetic Telemetry SVGs plus live Markdown feed."""
 from __future__ import annotations
 
 import argparse
 import email.utils
 import json
+import math
 import os
 import re
 import sys
@@ -132,6 +133,7 @@ class Theme:
     rule_strong: str
     accent_text: str
     accent_fill: str
+    accent_deep: str
     accent_soft: str
     teal: str
     teal_soft: str
@@ -139,6 +141,17 @@ class Theme:
     slate: str
     slate_muted: str
     kpd: tuple[str, str, str, str, str, str]
+    focal_ramp: tuple[str, str, str]
+    focal_sun: tuple[str, str, str]
+    focal_shadow: tuple[str, str, str]
+    outer_ramp: tuple[str, str, str, str]
+    outer_sun: tuple[str, str, str, str]
+    outer_shadow: tuple[str, str, str, str]
+    rim_stroke: str
+    lake_stroke: str
+    line1_stroke: str
+    line2_stroke: str
+    freight_stroke: str
 
     @property
     def language_palette(self) -> tuple[str, ...]:
@@ -159,6 +172,7 @@ THEMES: dict[str, Theme] = {
         rule_strong="#B8B4A8",
         accent_text="#A93412",
         accent_fill="#C8431B",
+        accent_deep="#85270B",
         accent_soft="#F7E6DF",
         teal="#0F766E",
         teal_soft="#DFEEEC",
@@ -166,6 +180,17 @@ THEMES: dict[str, Theme] = {
         slate="#334155",
         slate_muted="#64748B",
         kpd=("#E7E5DC", "#CCE0DC", "#9BC8C1", "#63ABA2", "#2C8C83", "#0F6860"),
+        focal_ramp=("#D98D73", "#C8431B", "#A93412"),
+        focal_sun=("#C4745A", "#AE3613", "#8E2A0D"),
+        focal_shadow=("#9B523B", "#85270B", "#681D07"),
+        outer_ramp=("#DFECE9", "#BFDCD6", "#8EC3BA", "#4F9D93"),
+        outer_sun=("#C7DBD7", "#A4CAC3", "#74ADA4", "#3B867D"),
+        outer_shadow=("#A9C2BD", "#85B1A9", "#589289", "#286D65"),
+        rim_stroke="#FFFFFF",
+        lake_stroke="#9BC8C1",
+        line1_stroke="#A93412",
+        line2_stroke="#0F766E",
+        freight_stroke="#9A5507",
     ),
     "dark": Theme(
         name="dark",
@@ -179,6 +204,7 @@ THEMES: dict[str, Theme] = {
         rule_strong="#3E4250",
         accent_text="#F58A67",
         accent_fill="#F07148",
+        accent_deep="#C85A36",
         accent_soft="#2B1A15",
         teal="#2DD4BF",
         teal_soft="#122926",
@@ -186,6 +212,17 @@ THEMES: dict[str, Theme] = {
         slate="#94A3B8",
         slate_muted="#64748B",
         kpd=("#1A1C22", "#1A2F2E", "#194945", "#176A63", "#199488", "#2DD4BF"),
+        focal_ramp=("#A84B2E", "#D6603B", "#F07148"),
+        focal_sun=("#893921", "#B24A2A", "#CE5934"),
+        focal_shadow=("#5E2414", "#7C3019", "#953B1E"),
+        outer_ramp=("#192B2B", "#1A3D3B", "#1A5752", "#1C7A71"),
+        outer_sun=("#132222", "#14302E", "#144541", "#16625B"),
+        outer_shadow=("#0D1718", "#0E2221", "#0F312E", "#104742"),
+        rim_stroke="#F4F3EE",
+        lake_stroke="#1E4A47",
+        line1_stroke="#F58A67",
+        line2_stroke="#2DD4BF",
+        freight_stroke="#F59E0B",
     ),
 }
 
@@ -235,6 +272,7 @@ def clean_commit_headline(headline: str) -> str:
 
 
 def format_rows_short(rows: int) -> str:
+    """Floor lower-bound M+ labels to tenths so '+' never overstates row counts."""
     if rows >= 1_000_000:
         return f"{(rows // 100_000) / 10:.1f}M+"
     if rows >= 1_000:
@@ -248,6 +286,33 @@ def format_month_label(iso_date: str) -> str:
         return parsed.strftime("%b %Y").upper()
     except ValueError:
         return iso_date[:7].upper()
+
+
+def load_static_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def build_font_face_css(fonts: dict[str, str] | None) -> str:
+    """Return @font-face declarations using embedded base64 WOFF2 data URIs (GitHub-safe)."""
+    if not fonts:
+        return ""
+    rules: list[str] = []
+    if fonts.get("newsreader_600"):
+        rules.append(
+            "@font-face { font-family: 'AtlasSerif'; font-style: normal; font-weight: 600; "
+            f"src: url('data:font/woff2;base64,{fonts['newsreader_600']}') format('woff2'); }}"
+        )
+    if fonts.get("jetbrains_mono_var"):
+        rules.append(
+            "@font-face { font-family: 'AtlasMono'; font-style: normal; font-weight: 400 700; "
+            f"src: url('data:font/woff2;base64,{fonts['jetbrains_mono_var']}') format('woff2'); }}"
+        )
+    if fonts.get("plus_jakarta_500"):
+        rules.append(
+            "@font-face { font-family: 'AtlasSans'; font-style: normal; font-weight: 500; "
+            f"src: url('data:font/woff2;base64,{fonts['plus_jakarta_500']}') format('woff2'); }}"
+        )
+    return "\n    ".join(rules)
 
 
 def summarize_github_graphql(user: dict[str, Any]) -> dict[str, Any]:
@@ -402,6 +467,10 @@ def parse_toronto_atlas(payload: dict[str, Any]) -> dict[str, Any]:
     audited_rows = int(meta.get("auditedCatalogRows") or kpis.get("auditedRows") or 0)
     audited_datasets = int(meta.get("auditedDatasetCount") or kpis.get("auditedDatasets") or 0)
     active_strs = int(str_registry.get("totalActiveRows") or kpis.get("strActiveTotal") or 0)
+    refreshed_2025_2026 = int(kpis.get("refreshed20252026Count") or 386)
+    str_downtown_pct = float(kpis.get("strDowntownCitySharePct") or 50.35)
+    zombie_pre2020_pct = float(kpis.get("zombiePre2020SharePct") or 46.96)
+    zombie_pre2020_count = int(kpis.get("zombiePre2020Count") or 86781)
     refreshed_at = str(meta.get("refreshedAt") or "")
     refreshed_date = refreshed_at[:10] if len(refreshed_at) >= 10 else ""
 
@@ -414,6 +483,10 @@ def parse_toronto_atlas(payload: dict[str, Any]) -> dict[str, Any]:
         "audited_datasets": audited_datasets,
         "active_strs": active_strs,
         "published_studies": len(study_keys),
+        "refreshed_2025_2026": refreshed_2025_2026,
+        "str_downtown_pct": round(str_downtown_pct, 2),
+        "zombie_pre2020_pct": round(zombie_pre2020_pct, 2),
+        "zombie_pre2020_count": zombie_pre2020_count,
         "refreshed_date": refreshed_date,
     }
 
@@ -472,115 +545,466 @@ def assert_github_svg_safe(svg: str) -> None:
             raise ValueError(f"Required accessibility/motion directive missing: {token}")
 
 
-def render_header_svg(cache: dict[str, Any], theme: Theme) -> str:
+# ---------------------------------------------------------------------------
+# 3D Isometric Projection Engine for Real Toronto 25-Ward Relief (Plate 01)
+# ---------------------------------------------------------------------------
+
+ISO_THETA = math.radians(-16.0)
+ISO_COS = math.cos(ISO_THETA)
+ISO_SIN = math.sin(ISO_THETA)
+ISO_CX = 602.0
+ISO_CY = 212.0
+ISO_SCALE_X = 224.0
+ISO_SCALE_Y = 128.0
+ISO_SCALE_Z = 44.0
+
+
+def project_iso(x: float, y: float, z: float = 0.0) -> tuple[float, float, float]:
+    """Project normalized UTM 17N (x, y, z) to isometric SVG (sx, sy) plus depth key ry."""
+    rx = x * ISO_COS - y * ISO_SIN
+    ry = x * ISO_SIN + y * ISO_COS
+    sx = ISO_CX + rx * ISO_SCALE_X
+    sy = ISO_CY - ry * ISO_SCALE_Y - z * ISO_SCALE_Z
+    return sx, sy, ry
+
+
+def _signed_area_rotated(ring: list[list[float]]) -> float:
+    pts = [(p[0] * ISO_COS - p[1] * ISO_SIN, p[0] * ISO_SIN + p[1] * ISO_COS) for p in ring]
+    area = 0.0
+    n = len(pts)
+    for i in range(n):
+        x0, y0 = pts[i]
+        x1, y1 = pts[(i + 1) % n]
+        area += x0 * y1 - x1 * y0
+    return 0.5 * area
+
+
+def _smooth_svg_path(points: list[tuple[float, float]]) -> str:
+    """Build a crisp smooth quadratic/polyline SVG path from projected 2D points."""
+    if not points:
+        return ""
+    if len(points) == 2:
+        return f"M{points[0][0]:.1f} {points[0][1]:.1f} L{points[1][0]:.1f} {points[1][1]:.1f}"
+    parts = [f"M{points[0][0]:.1f} {points[0][1]:.1f}"]
+    for i in range(1, len(points) - 1):
+        mx = (points[i][0] + points[i + 1][0]) / 2.0
+        my = (points[i][1] + points[i + 1][1]) / 2.0
+        parts.append(f"Q{points[i][0]:.1f} {points[i][1]:.1f} {mx:.1f} {my:.1f}")
+    parts.append(f"L{points[-1][0]:.1f} {points[-1][1]:.1f}")
+    return " ".join(parts)
+
+
+def _ward_height_and_colors(ward: dict[str, Any], theme: Theme) -> tuple[float, str, str, str]:
+    intensity = float(ward["intensity"])
+    wnum = int(ward["ward_num"])
+    if ward.get("focal"):
+        # Hero focal downtown wards sculpted cleanly above surrounding civic fabric
+        focal_heights = {10: 1.00, 13: 0.84, 11: 0.78, 14: 0.66, 9: 0.58}
+        z = focal_heights.get(wnum, 0.62)
+        tier = 2 if wnum == 10 else (1 if wnum in {13, 11} else 0)
+        return z, theme.focal_ramp[tier], theme.focal_sun[tier], theme.focal_shadow[tier]
+
+    # Graduated outer civic teal relief scaled directly by verified intensity
+    z = 0.14 + 0.30 * min(1.0, max(0.0, intensity / 0.55))
+    if intensity >= 0.42:
+        tier = 3
+    elif intensity >= 0.30:
+        tier = 2
+    elif intensity >= 0.20:
+        tier = 1
+    else:
+        tier = 0
+    return z, theme.outer_ramp[tier], theme.outer_sun[tier], theme.outer_shadow[tier]
+
+
+def render_header_svg(
+    cache: dict[str, Any],
+    theme: Theme,
+    *,
+    atlas_geo: dict[str, Any],
+    fonts: dict[str, str] | None = None,
+) -> str:
+    """Render Plate 01: Living Isometric Toronto Civic Atlas (900x400)."""
+    gh = cache["github"]
     civic = cache["civic_atlas"]
-    packages = int(civic["ckan_packages"])
-    rows_short = format_rows_short(int(civic["audited_rows"]))
     t = theme
 
-    # Minimalist Toronto skyline / ward-density horizon bars (right editorial motif, x=598..874, baseline y=132).
-    skyline_bars = [
-        (602, 18, 8, t.rule_strong),
-        (615, 28, 8, t.rule_strong),
-        (628, 22, 8, t.kpd[2]),
-        (641, 38, 8, t.kpd[3]),
-        (654, 30, 8, t.kpd[2]),
-        (667, 50, 9, t.kpd[4]),
-        (681, 36, 8, t.kpd[3]),
-        (694, 44, 8, t.kpd[4]),
-        (707, 26, 8, t.kpd[2]),
-        (720, 56, 9, t.teal),
-        # CN Tower editorial spire at x=740
-        (753, 46, 8, t.kpd[4]),
-        (766, 34, 8, t.kpd[3]),
-        (779, 60, 9, t.accent_fill),
-        (793, 42, 8, t.kpd[3]),
-        (806, 28, 8, t.kpd[2]),
-        (819, 36, 8, t.kpd[3]),
-        (832, 24, 8, t.rule_strong),
-        (845, 32, 8, t.kpd[2]),
-        (858, 18, 8, t.rule_strong),
-    ]
-    bars_svg = []
-    for bx, bh, bw, color in skyline_bars:
-        by = 132 - bh
-        bars_svg.append(f'    <rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="1.5" fill="{color}" opacity="0.88"/>')
+    packages = int(civic["ckan_packages"])
+    rows_short = format_rows_short(int(civic["audited_rows"]))
+    studies = int(civic["published_studies"])
+    total_commits = int(gh["total_contributions"])
+    active_days = int(gh["active_days"])
 
-    # Subtle CN Tower geometric needle at x=738..744
-    spire_svg = f"""    <path d="M741 52 V132 M736 74 H746 M738 71 H744 M737 77 H745" stroke="{t.ink}" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/>
-    <circle cx="741" cy="52" r="2.1" fill="{t.accent_fill}"/>"""
+    # 1. Lake Ontario bathymetry shoreline contours (3 offset architectural waves south of waterfront)
+    shoreline_raw: list[list[float]] = atlas_geo["lake_shoreline"]
+    bathy_paths: list[str] = []
+    for idx, (dy, opacity) in enumerate(((-0.075, 0.55), (-0.155, 0.38), (-0.235, 0.24))):
+        pts = [project_iso(p[0], p[1] + dy, 0.0)[:2] for p in shoreline_raw]
+        d_str = _smooth_svg_path(pts)
+        dash = ' stroke-dasharray="4 5"' if idx > 0 else ""
+        bathy_paths.append(
+            f'    <path d="{d_str}" fill="none" stroke="{t.lake_stroke}" stroke-width="{1.15 - idx * 0.2:.2f}" '
+            f'opacity="{opacity}"{dash}/>'
+        )
 
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 205" width="900" height="205" role="img" aria-labelledby="hdr-title hdr-desc">
-  <title id="hdr-title">Ruchir Attri: Data Science, BI, Risk Analytics and Applied AI</title>
-  <desc id="hdr-desc">Spatial Civic Atlas editorial masthead for Ruchir Attri in Toronto, ON. TOtheData founder and Toronto Open Data Awards 2025 Honorable Mention. Former CIBC Data Scientist and Accenture Machine Learning Engineer. {packages:,} CKAN packages and {rows_short} audited rows.</desc>
+    # Lake Ontario / St. Lawrence marine freight arc (east-west along southern bathymetry)
+    freight_pts = [project_iso(p[0], p[1] - 0.17, 0.02)[:2] for p in shoreline_raw[3:-1]]
+    freight_path_d = _smooth_svg_path(freight_pts)
+
+    # 2. Painter-sorted 25 real Toronto ward 3D isometric prisms (back-to-front by rotated centroid ry)
+    wards = list(atlas_geo["wards"])
+    wards_sorted = sorted(
+        wards,
+        key=lambda w: w["centroid"][0] * ISO_SIN + w["centroid"][1] * ISO_COS,
+        reverse=True,
+    )
+
+    ward_groups: list[str] = []
+    w10_top_z = 1.0
+    for idx, ward in enumerate(wards_sorted):
+        z, top_col, sun_col, shadow_col = _ward_height_and_colors(ward, t)
+        if int(ward["ward_num"]) == 10:
+            w10_top_z = z
+        delay = idx * 0.026
+        focal_cls = " prism-focal" if ward.get("focal") else ""
+        wall_elems: list[str] = []
+        top_elems: list[str] = []
+
+        for ring in ward["rings"]:
+            # Ensure counter-clockwise winding in rotated (rx, ry) space so front-facing normals have ny < 0.
+            ordered = list(ring)
+            if _signed_area_rotated(ordered) < 0:
+                ordered.reverse()
+
+            n = len(ordered)
+            bottom_pts = [project_iso(p[0], p[1], 0.0) for p in ordered]
+            top_pts = [project_iso(p[0], p[1], z) for p in ordered]
+
+            for i in range(n):
+                j = (i + 1) % n
+                p0 = ordered[i]
+                p1 = ordered[j]
+                rx0 = p0[0] * ISO_COS - p0[1] * ISO_SIN
+                ry0 = p0[0] * ISO_SIN + p0[1] * ISO_COS
+                rx1 = p1[0] * ISO_COS - p1[1] * ISO_SIN
+                ry1 = p1[0] * ISO_SIN + p1[1] * ISO_COS
+                dx, dy = rx1 - rx0, ry1 - ry0
+                seg_len = math.hypot(dx, dy)
+                if seg_len < 1e-6:
+                    continue
+                # Outward normal for CCW ring: (dy, -dx) / len
+                nx, ny = dy / seg_len, -dx / seg_len
+                if ny < 0.08:
+                    # Directional chiaroscuro: top-left warm key light (-0.68, -0.73)
+                    wall_fill = sun_col if nx < -0.12 else shadow_col
+                    b0, b1 = bottom_pts[i], bottom_pts[j]
+                    t1, t0 = top_pts[j], top_pts[i]
+                    quad = (
+                        f"{b0[0]:.1f},{b0[1]:.1f} {b1[0]:.1f},{b1[1]:.1f} "
+                        f"{t1[0]:.1f},{t1[1]:.1f} {t0[0]:.1f},{t0[1]:.1f}"
+                    )
+                    wall_elems.append(f'      <polygon points="{quad}" fill="{wall_fill}" stroke="{wall_fill}" stroke-width="0.35"/>')
+
+            top_poly = " ".join(f"{pt[0]:.1f},{pt[1]:.1f}" for pt in top_pts)
+            rim_op = "0.28" if t.name == "dark" else "0.52"
+            top_elems.append(
+                f'      <polygon points="{top_poly}" fill="{top_col}" stroke="{t.rim_stroke}" '
+                f'stroke-opacity="{rim_op}" stroke-width="0.65" stroke-linejoin="round"/>'
+            )
+
+        ward_groups.append(
+            f'    <g class="ward-prism{focal_cls}" style="animation-delay: {delay:.2f}s">\n'
+            + "\n".join(wall_elems)
+            + "\n"
+            + "\n".join(top_elems)
+            + "\n    </g>"
+        )
+
+    # 3. Projected TTC Line 1 U-loop & Line 2 Bloor-Danforth hovering cleanly above city relief
+    def _transit_z(x: float, y: float) -> float:
+        # Elevate slightly higher over downtown core so routes glide clearly over focal prisms
+        dist_core = math.hypot(x + 0.02, y + 0.36)
+        return 1.06 if dist_core < 0.28 else (0.68 if dist_core < 0.45 else 0.44)
+
+    line1_pts = [project_iso(p[0], p[1], _transit_z(p[0], p[1]))[:2] for p in atlas_geo["ttc_line1"]]
+    line2_pts = [project_iso(p[0], p[1], _transit_z(p[0], p[1]))[:2] for p in atlas_geo["ttc_line2"]]
+    line1_d = _smooth_svg_path(line1_pts)
+    line2_d = _smooth_svg_path(line2_pts)
+
+    # 4. Architectural CN Tower spire at exact real coordinates (-0.0281, -0.4832) inside W10
+    cn_x, cn_y = atlas_geo["cn_tower"]
+    cn_base_x, cn_base_y, _ = project_iso(cn_x, cn_y, w10_top_z)
+    tower_h = 74.0
+    cn_tip_y = cn_base_y - tower_h
+    main_pod_y = cn_base_y - tower_h * 0.62
+    sky_pod_y = cn_base_y - tower_h * 0.81
+
+    # 5. Razor-sharp schematic leader wire from W10 waterfront edge across open Lake Ontario to left callout rail
+    waterfront_y = cn_base_y + 62.0
+    leader_d = f"M{cn_base_x:.1f} {waterfront_y:.1f} L524 315 L306 315"
+
+    font_css = build_font_face_css(fonts)
+
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-labelledby="hdr-title hdr-desc">
+  <title id="hdr-title">Ruchir Attri: Living Isometric Toronto Civic Atlas</title>
+  <desc id="hdr-desc">Interactive-feel 3D isometric relief of Toronto's 25 wards projected from City of Toronto NAD83 UTM 17N polygons with real TTC Line 1, Line 2, Lake Ontario freight corridors, and CN Tower beacon. Ruchir Attri: Data Science, BI, Risk Analytics and Applied AI in Toronto, ON. TOtheData founder, Toronto Open Data Awards 2025 Honorable Mention. {packages:,} CKAN packages, {rows_short} audited civic rows, {total_commits:,} 52-week contributions.</desc>
   <style>
-    svg {{ fill: {t.ink}; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }}
-    .mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }}
-    .serif {{ font-family: Georgia, 'Times New Roman', serif; }}
-    .rail {{ font-size: 9.5px; letter-spacing: 1.15px; fill: {t.muted}; }}
-    .display {{ font-size: 38px; font-weight: 700; letter-spacing: -0.6px; fill: {t.ink}; }}
-    .subtitle {{ font-size: 14px; font-weight: 500; fill: {t.secondary}; }}
-    .award {{ font-size: 10.5px; font-weight: 600; letter-spacing: 0.45px; fill: {t.accent_text}; }}
-    .caption {{ font-size: 8.8px; letter-spacing: 0.85px; fill: {t.muted}; }}
-    .proof-org {{ font-size: 9.5px; font-weight: 700; letter-spacing: 0.9px; }}
-    .proof-val {{ font-size: 10.5px; fill: {t.secondary}; }}
-    .scan-line {{ stroke-dasharray: 44 232; animation: horizon-scan 9s linear infinite; }}
-    .pulse-ring {{ animation: civic-pulse 3s ease-out infinite; transform-origin: 741px 52px; }}
-    @keyframes horizon-scan {{ from {{ stroke-dashoffset: 276; }} to {{ stroke-dashoffset: 0; }} }}
-    @keyframes civic-pulse {{ 0% {{ opacity: 0.75; transform: scale(1); }} 75%, 100% {{ opacity: 0; transform: scale(3.2); }} }}
+    {font_css}
+    svg {{ fill: {t.ink}; font-family: 'AtlasSans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }}
+    .serif {{ font-family: 'AtlasSerif', Georgia, 'Times New Roman', serif; }}
+    .mono {{ font-family: 'AtlasMono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }}
+    .rail {{ font-size: 9.2px; letter-spacing: 1.1px; fill: {t.muted}; }}
+    .display {{ font-size: 40px; font-weight: 600; letter-spacing: -0.6px; fill: {t.ink}; }}
+    .subtitle {{ font-size: 13.5px; font-weight: 500; fill: {t.secondary}; }}
+    .award {{ font-size: 9.8px; font-weight: 600; letter-spacing: 0.4px; fill: {t.accent_text}; }}
+    .callout-card {{ fill: {t.elevated}; stroke: {t.rule}; }}
+    .callout-num {{ font-size: 18px; font-weight: 600; fill: {t.ink}; }}
+    .callout-lbl {{ font-size: 8.5px; font-weight: 600; letter-spacing: 0.85px; fill: {t.muted}; }}
+    .callout-tag {{ font-size: 8.2px; font-weight: 700; letter-spacing: 0.6px; }}
+    .map-legend {{ font-size: 8.2px; letter-spacing: 0.75px; fill: {t.muted}; }}
+    .proof-org {{ font-size: 9.2px; font-weight: 700; letter-spacing: 0.45px; }}
+    .proof-val {{ font-size: 10.2px; fill: {t.secondary}; }}
+
+    .ward-prism {{
+      opacity: 0.42;
+      transform: translateY(9px);
+      animation: prism-rise 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }}
+    .prism-focal {{
+      animation:
+        prism-rise 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+        focal-breathe 5.8s ease-in-out 1.5s infinite;
+    }}
+    .track-flow {{
+      stroke-dasharray: 5 7;
+      animation: dash-flow 2.8s linear infinite;
+    }}
+    .leader-flow {{
+      stroke-dasharray: 4 6;
+      animation: dash-flow 3.6s linear infinite;
+    }}
+    .beacon-ring-1 {{
+      transform-origin: {cn_base_x:.1f}px {cn_tip_y:.1f}px;
+      animation: radar-ring 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }}
+    .beacon-ring-2 {{
+      transform-origin: {cn_base_x:.1f}px {cn_tip_y:.1f}px;
+      animation: radar-ring 3.2s cubic-bezier(0.16, 1, 0.3, 1) 1.6s infinite;
+    }}
+    .live-ping {{
+      transform-origin: 294px 231px;
+      animation: status-ping 2.8s ease-out infinite;
+    }}
+
+    @keyframes prism-rise {{
+      from {{ opacity: 0.42; transform: translateY(9px); }}
+      to {{ opacity: 1; transform: translateY(0); }}
+    }}
+    @keyframes focal-breathe {{
+      0%, 100% {{ filter: brightness(1); }}
+      50% {{ filter: brightness({1.08 if t.name == 'dark' else 1.04}); }}
+    }}
+    @keyframes dash-flow {{
+      from {{ stroke-dashoffset: 24; }}
+      to {{ stroke-dashoffset: 0; }}
+    }}
+    @keyframes radar-ring {{
+      0% {{ opacity: 0.78; transform: scale(1); }}
+      80%, 100% {{ opacity: 0; transform: scale(4.8); }}
+    }}
+    @keyframes status-ping {{
+      0% {{ opacity: 0.75; transform: scale(1); }}
+      75%, 100% {{ opacity: 0; transform: scale(2.8); }}
+    }}
+
     @media (prefers-reduced-motion: reduce) {{
-      .scan-line, .pulse-ring {{ animation: none; }}
-      .pulse-ring {{ opacity: 0; }}
+      .ward-prism, .prism-focal {{ opacity: 1; transform: none; animation: none; filter: none; }}
+      .track-flow, .leader-flow {{ animation: none; }}
+      .beacon-ring-1, .beacon-ring-2, .live-ping {{ animation: none; opacity: 0; }}
+      .smil-motion {{ display: none; }}
     }}
   </style>
   <defs>
     <clipPath id="hdr-clip">
-      <rect x="0.5" y="0.5" width="899" height="204" rx="10"/>
+      <rect x="0.5" y="0.5" width="899" height="399" rx="10"/>
     </clipPath>
+    <clipPath id="map-clip">
+      <rect x="330" y="36" width="568" height="322"/>
+    </clipPath>
+    <radialGradient id="pkt-terracotta">
+      <stop offset="0%" stop-color="{t.accent_fill}" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="{t.accent_fill}" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="{t.accent_fill}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pkt-teal">
+      <stop offset="0%" stop-color="{t.teal}" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="{t.teal}" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="{t.teal}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pkt-amber">
+      <stop offset="0%" stop-color="{t.amber}" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="{t.amber}" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="{t.amber}" stop-opacity="0"/>
+    </radialGradient>
+    <path id="ttc-line1-track" d="{line1_d}"/>
+    <path id="ttc-line2-track" d="{line2_d}"/>
+    <path id="lake-freight-track" d="{freight_path_d}"/>
+    <path id="cn-leader-track" d="{leader_d}"/>
   </defs>
+
+  <!-- Outer archival canvas and bottom proof strip -->
   <g clip-path="url(#hdr-clip)">
-    <rect x="0" y="0" width="900" height="205" fill="{t.canvas}"/>
-    <rect x="0" y="164" width="900" height="41" fill="{t.surface}"/>
+    <rect x="0" y="0" width="900" height="400" fill="{t.canvas}"/>
+    <rect x="0" y="360" width="900" height="40" fill="{t.surface}"/>
   </g>
-  <rect x="0.5" y="0.5" width="899" height="204" rx="10" fill="none" stroke="{t.rule}"/>
+  <rect x="0.5" y="0.5" width="899" height="399" rx="10" fill="none" stroke="{t.rule}"/>
   <line x1="1" y1="34.5" x2="899" y2="34.5" stroke="{t.rule}"/>
-  <line x1="1" y1="164.5" x2="899" y2="164.5" stroke="{t.rule}"/>
+  <line x1="1" y1="360.5" x2="899" y2="360.5" stroke="{t.rule}"/>
 
-  <!-- Top editorial metadata rail -->
-  <text class="mono rail" x="24" y="21"><tspan fill="{t.accent_text}" font-weight="700">PLATE 01</tspan>  &#xB7;  TOTHEDATA.ORG  &#xB7;  SPATIAL CIVIC ATLAS</text>
-  <text class="mono rail" x="876" y="21" text-anchor="end">43.6532&#xB0; N, 79.3832&#xB0; W  &#xB7;  TORONTO, ON</text>
+  <!-- Top metadata rail -->
+  <text class="mono rail" x="24" y="21"><tspan fill="{t.accent_text}" font-weight="700">PLATE 01</tspan>  &#xB7;  LIVING TORONTO CIVIC ATLAS  &#xB7;  TOTHEDATA.ORG</text>
+  <text class="mono rail" x="876" y="21" text-anchor="end">43.6532&#xB0; N, 79.3832&#xB0; W  &#xB7;  25 WARDS</text>
 
-  <!-- Left terracotta focal sliver and masthead typography -->
-  <rect x="24" y="54" width="3.5" height="88" rx="1.75" fill="{t.accent_fill}"/>
-  <text class="serif display" x="42" y="90">Ruchir Attri</text>
-  <text class="subtitle" x="42" y="116">Data Science, BI, Risk Analytics &amp; Applied AI  &#xB7;  Toronto, ON</text>
-  <text class="mono award" x="42" y="139">TOtheData  &#xB7;  Toronto Open Data Awards 2025 Honorable Mention</text>
+  <!-- Subtle architectural coordinate grid behind the 3D relief stage -->
+  <g clip-path="url(#map-clip)">
+    <g stroke="{t.rule}" stroke-width="0.65" opacity="0.65">
+      <line x1="350" y1="84" x2="880" y2="84" stroke-dasharray="2 5"/>
+      <line x1="350" y1="156" x2="880" y2="156" stroke-dasharray="2 5"/>
+      <line x1="350" y1="228" x2="880" y2="228" stroke-dasharray="2 5"/>
+      <line x1="350" y1="300" x2="880" y2="300" stroke-dasharray="2 5"/>
+      <line x1="450" y1="42" x2="450" y2="352" stroke-dasharray="2 5"/>
+      <line x1="600" y1="42" x2="600" y2="352" stroke-dasharray="2 5"/>
+      <line x1="750" y1="42" x2="750" y2="352" stroke-dasharray="2 5"/>
+    </g>
 
-  <!-- Right civic skyline & telemetry hairline schematic -->
+    <!-- Lake Ontario bathymetry contour arcs -->
+{chr(10).join(bathy_paths)}
+
+    <!-- Real 25-ward 3D isometric relief (painter-sorted back-to-front) -->
+{chr(10).join(ward_groups)}
+
+    <!-- Real transit & marine freight corridors gliding over relief -->
+    <path d="{freight_path_d}" fill="none" stroke="{t.freight_stroke}" stroke-width="1.35" stroke-dasharray="3 5" opacity="0.72"/>
+    <path d="{line2_d}" fill="none" stroke="{t.line2_stroke}" stroke-width="1.6" stroke-linecap="round" opacity="0.82"/>
+    <path class="track-flow" d="{line2_d}" fill="none" stroke="{t.elevated}" stroke-width="0.8" opacity="0.55"/>
+    <path d="{line1_d}" fill="none" stroke="{t.line1_stroke}" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+    <path class="track-flow" d="{line1_d}" fill="none" stroke="{t.elevated}" stroke-width="0.85" opacity="0.55"/>
+
+    <!-- Continuous SMIL telemetry packets (hidden cleanly under prefers-reduced-motion) -->
+    <g class="smil-motion">
+      <g>
+        <animateMotion dur="7.5s" repeatCount="indefinite" rotate="auto"><mpath href="#ttc-line1-track"/></animateMotion>
+        <circle r="7.5" fill="url(#pkt-terracotta)"/>
+        <circle r="2.4" fill="{t.elevated}" stroke="{t.accent_fill}" stroke-width="1.3"/>
+      </g>
+      <g>
+        <animateMotion dur="7.5s" begin="-3.75s" repeatCount="indefinite" rotate="auto"><mpath href="#ttc-line1-track"/></animateMotion>
+        <circle r="6" fill="url(#pkt-terracotta)"/>
+        <circle r="2" fill="{t.accent_fill}"/>
+      </g>
+      <g>
+        <animateMotion dur="9.2s" repeatCount="indefinite" rotate="auto"><mpath href="#ttc-line2-track"/></animateMotion>
+        <circle r="7.5" fill="url(#pkt-teal)"/>
+        <circle r="2.4" fill="{t.elevated}" stroke="{t.teal}" stroke-width="1.3"/>
+      </g>
+      <g>
+        <animateMotion dur="9.2s" begin="-4.6s" repeatCount="indefinite" rotate="auto"><mpath href="#ttc-line2-track"/></animateMotion>
+        <circle r="5.5" fill="url(#pkt-teal)"/>
+        <circle r="1.9" fill="{t.teal}"/>
+      </g>
+      <g>
+        <animateMotion dur="11.4s" repeatCount="indefinite" rotate="auto"><mpath href="#lake-freight-track"/></animateMotion>
+        <circle r="6.5" fill="url(#pkt-amber)"/>
+        <rect x="-3" y="-1.6" width="6" height="3.2" rx="1" fill="{t.amber}"/>
+      </g>
+    </g>
+
+    <!-- Architectural CN Tower spire at true projected coordinates inside W10 -->
+    <g>
+      <circle cx="{cn_base_x:.1f}" cy="{cn_base_y:.1f}" r="3.2" fill="{t.ink}" opacity="0.22"/>
+      <polygon points="{cn_base_x - 2.3:.1f},{cn_base_y:.1f} {cn_base_x + 2.3:.1f},{cn_base_y:.1f} {cn_base_x + 0.9:.1f},{main_pod_y:.1f} {cn_base_x - 0.9:.1f},{main_pod_y:.1f}" fill="{t.ink}" opacity="0.88"/>
+      <line x1="{cn_base_x:.1f}" y1="{main_pod_y:.1f}" x2="{cn_base_x:.1f}" y2="{cn_tip_y:.1f}" stroke="{t.ink}" stroke-width="1.25" stroke-linecap="round"/>
+      <ellipse cx="{cn_base_x:.1f}" cy="{main_pod_y:.1f}" rx="5.6" ry="2.2" fill="{t.elevated}" stroke="{t.ink}" stroke-width="1.15"/>
+      <ellipse cx="{cn_base_x:.1f}" cy="{sky_pod_y:.1f}" rx="2.7" ry="1.2" fill="{t.ink}"/>
+      <circle class="beacon-ring-1" cx="{cn_base_x:.1f}" cy="{cn_tip_y:.1f}" r="2.6" fill="none" stroke="{t.accent_fill}" stroke-width="1.2"/>
+      <circle class="beacon-ring-2" cx="{cn_base_x:.1f}" cy="{cn_tip_y:.1f}" r="2.6" fill="none" stroke="{t.accent_fill}" stroke-width="1.0"/>
+      <circle cx="{cn_base_x:.1f}" cy="{cn_tip_y:.1f}" r="2.2" fill="{t.accent_fill}"/>
+      <path d="M{cn_base_x + 4:.1f} {cn_tip_y - 3:.1f} L{cn_base_x + 22:.1f} {cn_tip_y - 24:.1f} L{cn_base_x + 34:.1f} {cn_tip_y - 24:.1f}" fill="none" stroke="{t.rule_strong}" stroke-width="0.9"/>
+      <rect x="{cn_base_x + 34:.1f}" y="{cn_tip_y - 33:.1f}" width="106" height="18" rx="3" fill="{t.canvas}" fill-opacity="0.94" stroke="{t.rule}"/>
+      <text class="mono map-legend" x="{cn_base_x + 87:.1f}" y="{cn_tip_y - 21:.1f}" text-anchor="middle" fill="{t.accent_text}" font-weight="700">CN TOWER &#xB7; W10</text>
+    </g>
+
+    <!-- Subtle bottom-right corridor legend inside map viewport -->
+    <g transform="translate(566 338)">
+      <circle cx="0" cy="-3" r="2.6" fill="{t.accent_fill}"/>
+      <text class="mono map-legend" x="7" y="0">TTC LINE 1</text>
+      <circle cx="88" cy="-3" r="2.6" fill="{t.teal}"/>
+      <text class="mono map-legend" x="95" y="0">TTC LINE 2</text>
+      <circle cx="176" cy="-3" r="2.6" fill="{t.amber}"/>
+      <text class="mono map-legend" x="183" y="0">LAKE ONTARIO FREIGHT</text>
+    </g>
+  </g>
+
+  <!-- Schematic leader line connecting W10 waterfront anchor to left callout rail -->
+  <path d="{leader_d}" fill="none" stroke="{t.rule_strong}" stroke-width="1" opacity="0.85"/>
+  <path class="leader-flow" d="{leader_d}" fill="none" stroke="{t.accent_fill}" stroke-width="1" opacity="0.65"/>
+  <circle cx="{cn_base_x:.1f}" cy="{waterfront_y:.1f}" r="2.2" fill="{t.accent_fill}"/>
+  <circle cx="306" cy="315" r="2.5" fill="{t.accent_fill}"/>
+  <g class="smil-motion">
+    <g>
+      <animateMotion dur="6.4s" repeatCount="indefinite"><mpath href="#cn-leader-track"/></animateMotion>
+      <circle r="2.3" fill="{t.accent_fill}"/>
+    </g>
+  </g>
+
+  <!-- Left editorial masthead -->
+  <rect x="24" y="54" width="3.5" height="136" rx="1.75" fill="{t.accent_fill}"/>
+  <text class="serif display" x="40" y="90">Ruchir Attri</text>
+  <text class="subtitle" x="40" y="116">Data Science, BI, Risk Analytics</text>
+  <text class="subtitle" x="40" y="135">&amp; Applied AI  &#xB7;  Toronto, ON</text>
+  <text class="mono award" x="40" y="160">TOtheData  &#xB7;  Founder</text>
+  <text class="mono award" x="40" y="175">Toronto Open Data Awards 2025</text>
+  <text class="mono rail" x="40" y="189" letter-spacing="0.45">HONORABLE MENTION FOR INNOVATION</text>
+
+  <!-- Left anchored live civic & GitHub callout cards (crisp 4px drafting corners) -->
   <g>
-    <line x1="598" y1="68" x2="874" y2="68" stroke="{t.rule}" stroke-dasharray="2 4"/>
-    <line x1="598" y1="100" x2="874" y2="100" stroke="{t.rule}" stroke-dasharray="2 4"/>
-{chr(10).join(bars_svg)}
-{spire_svg}
-    <circle class="pulse-ring" cx="741" cy="52" r="2.2" fill="none" stroke="{t.accent_fill}" stroke-width="1.2"/>
-    <line x1="598" y1="132.5" x2="874" y2="132.5" stroke="{t.rule_strong}" stroke-width="1"/>
-    <line class="scan-line" x1="598" y1="132.5" x2="874" y2="132.5" stroke="{t.accent_fill}" stroke-width="1.75" stroke-linecap="round"/>
-    <text class="mono caption" x="874" y="149" text-anchor="end">25 WARDS  &#xB7;  EX-CIBC &amp; ACCENTURE  &#xB7;  UBC MBAN</text>
+    <rect class="callout-card" x="24" y="214" width="282" height="34" rx="4"/>
+    <text class="serif callout-num" x="36" y="237">{packages:,}</text>
+    <text class="mono callout-lbl" x="118" y="234">CKAN PACKAGES</text>
+    <circle class="live-ping" cx="294" cy="231" r="3" fill="{t.teal}"/>
+    <circle cx="294" cy="231" r="2.5" fill="{t.teal}"/>
+    <text class="mono callout-tag" x="285" y="234" text-anchor="end" fill="{t.teal}">LIVE</text>
+
+    <rect class="callout-card" x="24" y="256" width="282" height="34" rx="4"/>
+    <text class="serif callout-num" x="36" y="279">{escape(rows_short)}</text>
+    <text class="mono callout-lbl" x="118" y="276">AUDITED ROWS</text>
+    <text class="mono callout-tag" x="294" y="276" text-anchor="end" fill="{t.accent_text}">{studies} STUDIES</text>
+
+    <rect class="callout-card" x="24" y="298" width="282" height="34" rx="4"/>
+    <text class="serif callout-num" x="36" y="321">{total_commits:,}</text>
+    <text class="mono callout-lbl" x="118" y="318">52W COMMITS</text>
+    <text class="mono callout-tag" x="294" y="318" text-anchor="end" fill="{t.secondary}">{active_days}D ACTIVE</text>
   </g>
 
   <!-- Bottom verified proof ledger strip -->
-  <text x="24" y="188"><tspan class="mono proof-org" fill="{t.accent_text}">CIBC</tspan><tspan class="proof-val">  &#xB7;  14M client records, SAS/SQL &amp; Tableau BI</tspan></text>
-  <line x1="322" y1="175" x2="322" y2="195" stroke="{t.rule_strong}"/>
-  <text x="336" y="188"><tspan class="mono proof-org" fill="{t.accent_text}">ACCENTURE</tspan><tspan class="proof-val">  &#xB7;  +60% detection recall, 10+ sources</tspan></text>
-  <line x1="628" y1="175" x2="628" y2="195" stroke="{t.rule_strong}"/>
-  <text x="642" y="188"><tspan class="mono proof-org" fill="{t.teal}">ATLAS</tspan><tspan class="proof-val">  &#xB7;  {packages:,} CKAN pkgs, {escape(rows_short)} rows</tspan></text>
+  <text x="24" y="384"><tspan class="mono proof-org" fill="{t.accent_text}">CIBC</tspan><tspan class="proof-val">  &#xB7;  14M client records, SAS/SQL &amp; Tableau BI</tspan></text>
+  <line x1="322" y1="371" x2="322" y2="390" stroke="{t.rule_strong}"/>
+  <text x="336" y="384"><tspan class="mono proof-org" fill="{t.accent_text}">ACCENTURE</tspan><tspan class="proof-val">  &#xB7;  +60% detection recall, ~$3K/mo AWS</tspan></text>
+  <line x1="636" y1="371" x2="636" y2="390" stroke="{t.rule_strong}"/>
+  <text x="650" y="384"><tspan class="mono proof-org" fill="{t.teal}">UBC MBAN</tspan><tspan class="proof-val">  &#xB7;  3.8 / 4.0, Toronto Open Data</tspan></text>
 </svg>
 """
     assert_github_svg_safe(svg)
     return svg
 
 
-def render_telemetry_svg(cache: dict[str, Any], theme: Theme) -> str:
+def render_telemetry_svg(
+    cache: dict[str, Any],
+    theme: Theme,
+    *,
+    fonts: dict[str, str] | None = None,
+) -> str:
+    """Render Plate 02: Kinetic 3-Lens Telemetry & Audited Model Proof Deck (900x290)."""
     gh = cache["github"]
     civic = cache["civic_atlas"]
     t = theme
@@ -597,18 +1021,34 @@ def render_telemetry_svg(cache: dict[str, Any], theme: Theme) -> str:
     first_month = format_month_label(str(gh.get("window_start") or synced_date))
     last_month = format_month_label(synced_date)
 
-    # Panel 1: 52-week vertical contribution bars (x=34..320 = 286px, y=136..208 = 72px)
+    # Civic Atlas live metrics
+    ckan_packages = int(civic["ckan_packages"])
+    audited_rows = int(civic["audited_rows"])
+    rows_short = format_rows_short(audited_rows)
+    active_strs = int(civic["active_strs"])
+    published_studies = int(civic["published_studies"])
+    audited_datasets = int(civic["audited_datasets"])
+    refreshed_2025_2026 = int(civic.get("refreshed_2025_2026") or 386)
+    str_downtown_pct = float(civic.get("str_downtown_pct") or 50.35)
+    zombie_pre2020_pct = float(civic.get("zombie_pre2020_pct") or 46.96)
+    zombie_pre2020_count = int(civic.get("zombie_pre2020_count") or 86781)
+    lab_refreshed = str(civic.get("refreshed_date") or synced_date)
+    refreshed_pct = min(100.0, 100.0 * refreshed_2025_2026 / max(1, ckan_packages))
+
+    # Lens 01: 52-week bars + smooth trend sparkline (x=40..552 = 512px, y=156..238 = 82px)
     n_weeks = max(1, len(weekly_totals))
-    plot_x = 34.0
-    plot_w = 286.0
-    plot_bottom = 208.0
-    plot_height = 70.0
+    plot_x = 40.0
+    plot_w = 512.0
+    plot_bottom = 238.0
+    plot_h = 76.0
     slot = plot_w / n_weeks
-    bar_w = max(2.2, slot - 1.5)
+    bar_w = max(4.2, slot - 2.4)
     peak_val = max(peak_week, 1)
 
     cadence_bars: list[str] = []
-    peak_x = plot_x
+    trend_pts: list[tuple[float, float]] = []
+    peak_px = plot_x
+    peak_py = plot_bottom - plot_h
     for idx, val in enumerate(weekly_totals):
         bx = plot_x + idx * slot
         ratio = val / peak_val
@@ -616,90 +1056,292 @@ def render_telemetry_svg(cache: dict[str, Any], theme: Theme) -> str:
             bh = 2.5
             fill = t.kpd[0]
         else:
-            # Square-root scale keeps both active weeks and peak sprint readable.
-            scaled = (ratio ** 0.55)
-            bh = max(4.5, scaled * plot_height)
+            scaled = ratio ** 0.52
+            bh = max(5.0, scaled * plot_h)
             if val == peak_week:
                 fill = t.accent_fill
-                peak_x = bx + bar_w / 2.0
+                peak_px = bx + bar_w / 2.0
+                peak_py = plot_bottom - bh
             elif ratio >= 0.45:
                 fill = t.kpd[5]
-            elif ratio >= 0.2:
+            elif ratio >= 0.20:
                 fill = t.kpd[4]
             elif ratio >= 0.06:
                 fill = t.kpd[3]
             else:
                 fill = t.kpd[2]
         by = plot_bottom - bh
+        trend_pts.append((bx + bar_w / 2.0, by - 3.0))
         cadence_bars.append(
-            f'    <rect x="{bx:.2f}" y="{by:.2f}" width="{bar_w:.2f}" height="{bh:.2f}" rx="1.2" fill="{fill}"/>'
+            f'      <rect x="{bx:.2f}" y="{by:.2f}" width="{bar_w:.2f}" height="{bh:.2f}" rx="1.5" fill="{fill}"/>'
         )
+    spark_d = _smooth_svg_path(trend_pts)
 
-    # Panel 2: Civic Atlas ledger rows
-    rows_short = format_rows_short(int(civic["audited_rows"]))
-    ckan_packages = int(civic["ckan_packages"])
-    active_strs = int(civic["active_strs"])
-    published_studies = int(civic["published_studies"])
-    audited_datasets = int(civic["audited_datasets"])
-    lab_refreshed = str(civic.get("refreshed_date") or synced_date)
-
-    # Panel 3: Core code mix bar + 5-row legend (x=650..866 = 216px)
-    bar_total_w = 216.0
-    seg_x = 650.0
+    # Lens 01 Right: Core code mix (x=594..860 = 266px)
+    bar_total_w = 266.0
+    seg_x = 594.0
     lang_bars: list[str] = []
     lang_rows: list[str] = []
+    reduced_lang_rows: list[str] = []
     palette = t.language_palette
     sum_shares = sum(float(item["share"]) for item in languages) or 100.0
-
     for idx, item in enumerate(languages[:5]):
         name = str(item["name"])
         share = float(item["share"])
         color = palette[idx % len(palette)]
         seg_w = bar_total_w * (share / sum_shares)
         lang_bars.append(
-            f'      <rect x="{seg_x:.2f}" y="95" width="{seg_w:.2f}" height="10" fill="{color}"/>'
+            f'        <rect x="{seg_x:.2f}" y="128" width="{seg_w:.2f}" height="10" fill="{color}"/>'
         )
         seg_x += seg_w
-        ry = 129 + idx * 20
+        ry = 160 + idx * 19
+        mini_w = max(8.0, 96.0 * (share / 50.0))
+        mini_w = min(96.0, mini_w)
         lang_rows.append(
-            f'    <rect x="650" y="{ry - 7.5:.1f}" width="8" height="8" rx="2" fill="{color}"/>\n'
-            f'    <text class="lang-name" x="664" y="{ry}">{escape(name)}</text>\n'
-            f'    <text class="mono lang-val" x="866" y="{ry}" text-anchor="end">{share:.1f}%</text>'
+            f'      <rect x="594" y="{ry - 7.5:.1f}" width="7.5" height="7.5" rx="1.5" fill="{color}"/>\n'
+            f'      <text class="row-lbl" x="608" y="{ry}">{escape(name)}</text>\n'
+            f'      <rect x="706" y="{ry - 5.5:.1f}" width="96" height="4" rx="2" fill="{t.surface}"/>\n'
+            f'      <rect class="l1-bar-grow" x="706" y="{ry - 5.5:.1f}" width="{mini_w:.1f}" height="4" rx="2" fill="{color}" style="transform-origin: 706px {ry - 3.5:.1f}px"/>\n'
+            f'      <text class="mono row-val" x="860" y="{ry}" text-anchor="end">{share:.1f}%</text>'
+        )
+        if idx < 4:
+            ry_red = 178 + idx * 18
+            reduced_lang_rows.append(
+                f'      <rect x="40" y="{ry_red - 7:.1f}" width="7" height="7" rx="1.5" fill="{color}"/>\n'
+                f'      <text class="row-lbl" x="53" y="{ry_red}">{escape(name)}</text>\n'
+                f'      <text class="mono row-val" x="284" y="{ry_red}" text-anchor="end">{share:.1f}%</text>'
+            )
+
+    # Lens 02 Right: 4 animated civic gauges (x=426..860 = 434px)
+    gauge_w = 434.0
+    civic_gauges = [
+        (
+            "CKAN Catalog Refreshed 2025–2026",
+            f"{refreshed_2025_2026} / {ckan_packages} ({refreshed_pct:.1f}%)",
+            refreshed_pct / 100.0,
+            t.teal,
+        ),
+        (
+            "Downtown Top-3 Ward STR Concentration",
+            f"{str_downtown_pct:.1f}% of {active_strs:,} STRs",
+            min(1.0, str_downtown_pct / 100.0),
+            t.accent_fill,
+        ),
+        (
+            "Pre-2020 Active Building Permits",
+            f"{zombie_pre2020_pct:.1f}% ({zombie_pre2020_count:,})",
+            min(1.0, zombie_pre2020_pct / 100.0),
+            t.amber,
+        ),
+        (
+            "Audited Civic Corpus Coverage",
+            f"{published_studies} studies · {audited_datasets} datasets",
+            0.88,
+            t.slate,
+        ),
+    ]
+    gauge_elems: list[str] = []
+    for idx, (label, val_str, pct, color) in enumerate(civic_gauges):
+        gy = 114 + idx * 38
+        fill_w = max(14.0, gauge_w * pct)
+        gauge_elems.append(
+            f'      <text class="row-lbl" x="426" y="{gy}">{escape(label)}</text>\n'
+            f'      <text class="mono row-val" x="860" y="{gy}" text-anchor="end">{escape(val_str)}</text>\n'
+            f'      <rect x="426" y="{gy + 8}" width="{gauge_w:.0f}" height="7" rx="3.5" fill="{t.surface}"/>\n'
+            f'      <rect class="l2-bar-grow" x="426" y="{gy + 8}" width="{fill_w:.1f}" height="7" rx="3.5" fill="{color}" style="transform-origin: 426px {gy + 11.5:.1f}px"/>'
+        )
+
+    # Lens 03: 2x2 Audited Model & Production Proof cards (with editorial eyebrow at y=95)
+    proof_cards = [
+        (
+            40,
+            106,
+            "CIBC · DATA SCIENTIST",
+            "14M",
+            "client records",
+            "250+ variable SAS/SQL credit models & live Tableau BI",
+            0.94,
+            t.accent_fill,
+        ),
+        (
+            460,
+            106,
+            "ACCENTURE · ML ENGINEER",
+            "+60%",
+            "detection recall",
+            "10+ enterprise sources · ~$3K/mo AWS · +50% velocity",
+            0.88,
+            t.teal,
+        ),
+        (
+            40,
+            188,
+            "FREIGHT FLOW · STATCAN WDS",
+            "4.73%",
+            "6-month MAPE",
+            "9+ yrs (2017–2026) · +13.95% YoY 2026 YTD volume",
+            0.82,
+            t.amber,
+        ),
+        (
+            460,
+            188,
+            "BETTING AGAINST BETA · RISK",
+            "+8.51%/yr",
+            "96-yr US alpha",
+            "0.70 Sharpe (1930–2026) · +2.32% US / +19.98% CA live",
+            0.91,
+            t.accent_fill,
+        ),
+    ]
+    proof_elems: list[str] = []
+    for px, py, org, big_val, unit, desc, bar_pct, color in proof_cards:
+        fill_w = 372.0 * bar_pct
+        proof_elems.append(
+            f'      <rect x="{px}" y="{py}" width="400" height="72" rx="4" fill="{t.canvas}" stroke="{t.rule}"/>\n'
+            f'      <text class="mono card-org" x="{px + 14}" y="{py + 17}" fill="{color if color != t.accent_fill else t.accent_text}">{escape(org)}</text>\n'
+            f'      <text x="{px + 14}" y="{py + 41}"><tspan class="serif card-kpi">{escape(big_val)}</tspan><tspan class="kpi-unit" dx="7">{escape(unit)}</tspan></text>\n'
+            f'      <text class="card-desc" x="{px + 14}" y="{py + 56}">{escape(desc)}</text>\n'
+            f'      <rect x="{px + 14}" y="{py + 63}" width="372" height="3.5" rx="1.75" fill="{t.surface}"/>\n'
+            f'      <rect class="l3-bar-grow" x="{px + 14}" y="{py + 63}" width="{fill_w:.1f}" height="3.5" rx="1.75" fill="{color}" style="transform-origin: {px + 14}px {py + 64.75:.2f}px"/>'
         )
 
     lang_desc = ", ".join(f"{escape(str(item['name']))} {float(item['share']):.1f}%" for item in languages[:5])
+    font_css = build_font_face_css(fonts)
 
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 256" width="900" height="256" role="img" aria-labelledby="tel-title tel-desc">
-  <title id="tel-title">Live GitHub and Toronto Civic Atlas Telemetry through {escape(synced_date)} UTC</title>
-  <desc id="tel-desc">{total_contributions:,} GitHub contributions across {active_days} active days and {active_streak}-day streak, peak {peak_week:,} per week across {public_repos} public repositories. Toronto Civic Atlas: {ckan_packages:,} CKAN packages, {int(civic['audited_rows']):,} audited rows, {active_strs:,} active short-term rentals, {published_studies} published studies refreshed {escape(lab_refreshed)}. Core code mix: {lang_desc}.</desc>
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 290" width="900" height="290" role="img" aria-labelledby="tel-title tel-desc">
+  <title id="tel-title">Kinetic Telemetry and Audited Model Proof Deck through {escape(synced_date)} UTC</title>
+  <desc id="tel-desc">21-second 3-lens telemetry deck. Lens 1: {total_contributions:,} GitHub contributions across {active_days} active days, {active_streak}-day streak, peak {peak_week:,}/wk, core code mix {lang_desc}. Lens 2: Toronto Civic Atlas live CKAN ledger with {ckan_packages:,} packages, {audited_rows:,} audited rows ({rows_short}), {active_strs:,} active STRs, {published_studies} studies refreshed {escape(lab_refreshed)}. Lens 3: CIBC 14M client records SAS/SQL and Tableau BI, Accenture +60% detection recall, Freight Flow 4.73% 6-month MAPE, Betting Against Beta +8.51%/yr 96-year US alpha.</desc>
   <style>
-    svg {{ fill: {t.ink}; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }}
-    .mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }}
-    .serif {{ font-family: Georgia, 'Times New Roman', serif; }}
-    .rail {{ font-size: 9.5px; letter-spacing: 1.15px; fill: {t.muted}; }}
-    .panel {{ fill: {t.elevated}; stroke: {t.rule}; }}
-    .p-head {{ font-size: 9.5px; font-weight: 700; letter-spacing: 0.9px; }}
-    .p-meta {{ font-size: 8.5px; letter-spacing: 0.65px; fill: {t.muted}; }}
-    .kpi {{ font-size: 27px; font-weight: 700; fill: {t.ink}; letter-spacing: -0.4px; }}
+    {font_css}
+    svg {{ fill: {t.ink}; font-family: 'AtlasSans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }}
+    .serif {{ font-family: 'AtlasSerif', Georgia, 'Times New Roman', serif; }}
+    .mono {{ font-family: 'AtlasMono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }}
+    .rail {{ font-size: 9.2px; letter-spacing: 1.05px; fill: {t.muted}; }}
+    .rail-stat {{ font-size: 9px; letter-spacing: 0.65px; fill: {t.secondary}; }}
+    .tab-lbl {{ font-size: 9px; font-weight: 700; letter-spacing: 0.85px; fill: {t.muted}; }}
+    .stage {{ fill: {t.elevated}; stroke: {t.rule}; }}
+    .p-head {{ font-size: 9.2px; font-weight: 700; letter-spacing: 0.85px; }}
+    .p-meta {{ font-size: 8.3px; letter-spacing: 0.65px; fill: {t.muted}; }}
+    .kpi {{ font-size: 30px; font-weight: 600; fill: {t.ink}; letter-spacing: -0.5px; }}
+    .kpi-sm {{ font-size: 22px; font-weight: 600; fill: {t.ink}; letter-spacing: -0.3px; }}
     .kpi-unit {{ font-size: 11px; fill: {t.muted}; font-weight: 500; }}
-    .sub {{ font-size: 9.2px; fill: {t.secondary}; }}
-    .ledger-label {{ font-size: 10.5px; fill: {t.secondary}; }}
-    .ledger-val {{ font-size: 11px; font-weight: 700; fill: {t.ink}; }}
-    .lang-name {{ font-size: 11px; fill: {t.secondary}; }}
-    .lang-val {{ font-size: 10.5px; font-weight: 700; fill: {t.ink}; }}
-    .pulse {{ animation: status-ping 2.8s ease-out infinite; transform-origin: 731px 17px; }}
+    .row-lbl {{ font-size: 10.5px; fill: {t.secondary}; }}
+    .row-val {{ font-size: 10.2px; font-weight: 700; fill: {t.ink}; }}
+    .card-org {{ font-size: 8.8px; font-weight: 700; letter-spacing: 0.85px; }}
+    .card-kpi {{ font-size: 22px; font-weight: 600; fill: {t.ink}; letter-spacing: -0.3px; }}
+    .card-desc {{ font-size: 10px; fill: {t.secondary}; }}
+
+    .pulse {{ animation: status-ping 2.8s ease-out infinite; transform-origin: 731px 19px; }}
     .sheen {{ animation: bar-sweep 7s ease-in-out infinite; }}
+
+    /* Synchronized 21-second 3-lens deck (7s per lens, zero overlap) */
+    .lens-1 {{ animation: show-l1 21s cubic-bezier(0.22, 1, 0.36, 1) infinite; }}
+    .lens-2 {{ animation: show-l2 21s cubic-bezier(0.22, 1, 0.36, 1) infinite; }}
+    .lens-3 {{ animation: show-l3 21s cubic-bezier(0.22, 1, 0.36, 1) infinite; }}
+
+    .tab-1-txt {{ animation: tab-hi-1 21s linear infinite; }}
+    .tab-2-txt {{ animation: tab-hi-2 21s linear infinite; }}
+    .tab-3-txt {{ animation: tab-hi-3 21s linear infinite; }}
+
+    .scrub-1 {{ transform-origin: 24px 66px; animation: scrub-l1 21s linear infinite; }}
+    .scrub-2 {{ transform-origin: 312px 66px; animation: scrub-l2 21s linear infinite; }}
+    .scrub-3 {{ transform-origin: 600px 66px; animation: scrub-l3 21s linear infinite; }}
+
+    .l1-bars {{ transform-origin: 296px 238px; animation: rise-l1 21s cubic-bezier(0.22, 1, 0.36, 1) infinite; }}
+    .l1-spark {{ stroke-dasharray: 640; animation: draw-spark 21s cubic-bezier(0.22, 1, 0.36, 1) infinite; }}
+    .l1-bar-grow {{ animation: grow-l1 21s cubic-bezier(0.22, 1, 0.36, 1) infinite; }}
+    .l2-bar-grow {{ animation: grow-l2 21s cubic-bezier(0.22, 1, 0.36, 1) infinite; }}
+    .l3-bar-grow {{ animation: grow-l3 21s cubic-bezier(0.22, 1, 0.36, 1) infinite; }}
+
+    .reduced-summary {{ display: none; }}
+
     @keyframes status-ping {{ 0% {{ opacity: 0.75; transform: scale(1); }} 75%, 100% {{ opacity: 0; transform: scale(2.8); }} }}
-    @keyframes bar-sweep {{ 0%, 35% {{ transform: translateX(0); }} 85%, 100% {{ transform: translateX(276px); }} }}
+    @keyframes bar-sweep {{ 0%, 30% {{ transform: translateX(0); }} 85%, 100% {{ transform: translateX(320px); }} }}
+
+    @keyframes show-l1 {{
+      0%, 32.2% {{ opacity: 1; transform: translateY(0); }}
+      33.8%, 98.4% {{ opacity: 0; transform: translateY(-3px); }}
+      100% {{ opacity: 1; transform: translateY(0); }}
+    }}
+    @keyframes show-l2 {{
+      0%, 32.4% {{ opacity: 0; transform: translateY(4px); }}
+      34.2%, 65.6% {{ opacity: 1; transform: translateY(0); }}
+      67.2%, 100% {{ opacity: 0; transform: translateY(-3px); }}
+    }}
+    @keyframes show-l3 {{
+      0%, 65.8% {{ opacity: 0; transform: translateY(4px); }}
+      67.6%, 98.4% {{ opacity: 1; transform: translateY(0); }}
+      100% {{ opacity: 0; transform: translateY(-3px); }}
+    }}
+
+    @keyframes tab-hi-1 {{
+      0%, 33.1% {{ fill: {t.accent_text}; }}
+      33.2%, 100% {{ fill: {t.muted}; }}
+    }}
+    @keyframes tab-hi-2 {{
+      0%, 33.1% {{ fill: {t.muted}; }}
+      33.2%, 66.4% {{ fill: {t.teal}; }}
+      66.5%, 100% {{ fill: {t.muted}; }}
+    }}
+    @keyframes tab-hi-3 {{
+      0%, 66.4% {{ fill: {t.muted}; }}
+      66.5%, 100% {{ fill: {t.accent_text}; }}
+    }}
+
+    @keyframes scrub-l1 {{
+      0% {{ transform: scaleX(0); opacity: 1; }}
+      33.0% {{ transform: scaleX(1); opacity: 1; }}
+      33.2%, 100% {{ transform: scaleX(0); opacity: 0; }}
+    }}
+    @keyframes scrub-l2 {{
+      0%, 33.2% {{ transform: scaleX(0); opacity: 0; }}
+      33.3% {{ transform: scaleX(0); opacity: 1; }}
+      66.3% {{ transform: scaleX(1); opacity: 1; }}
+      66.5%, 100% {{ transform: scaleX(0); opacity: 0; }}
+    }}
+    @keyframes scrub-l3 {{
+      0%, 66.5% {{ transform: scaleX(0); opacity: 0; }}
+      66.6% {{ transform: scaleX(0); opacity: 1; }}
+      99.6% {{ transform: scaleX(1); opacity: 1; }}
+      100% {{ transform: scaleX(0); opacity: 0; }}
+    }}
+
+    @keyframes rise-l1 {{
+      0% {{ transform: scaleY(0.08); }}
+      6.5%, 33.0% {{ transform: scaleY(1); }}
+      33.5%, 100% {{ transform: scaleY(0.08); }}
+    }}
+    @keyframes draw-spark {{
+      0%, 1.5% {{ stroke-dashoffset: 640; }}
+      10.5%, 33.0% {{ stroke-dashoffset: 0; }}
+      33.5%, 100% {{ stroke-dashoffset: 640; }}
+    }}
+    @keyframes grow-l1 {{
+      0%, 1.2% {{ transform: scaleX(0); }}
+      7.5%, 33.0% {{ transform: scaleX(1); }}
+      33.5%, 100% {{ transform: scaleX(0); }}
+    }}
+    @keyframes grow-l2 {{
+      0%, 34.5% {{ transform: scaleX(0); }}
+      41.0%, 66.3% {{ transform: scaleX(1); }}
+      66.8%, 100% {{ transform: scaleX(0); }}
+    }}
+    @keyframes grow-l3 {{
+      0%, 67.8% {{ transform: scaleX(0); }}
+      74.0%, 99.6% {{ transform: scaleX(1); }}
+      100% {{ transform: scaleX(0); }}
+    }}
+
     @media (prefers-reduced-motion: reduce) {{
-      .pulse, .sheen {{ animation: none; }}
-      .pulse {{ opacity: 0; }}
-      .sheen {{ display: none; }}
+      .pulse, .sheen {{ animation: none; display: none; }}
+      .lens-deck, .lens-tabs {{ display: none; }}
+      .reduced-summary {{ display: block; }}
     }}
   </style>
   <defs>
     <clipPath id="lang-bar-clip">
-      <rect x="650" y="95" width="216" height="10" rx="5"/>
+      <rect x="594" y="128" width="266" height="10" rx="5"/>
     </clipPath>
     <linearGradient id="sheen-grad">
       <stop offset="0%" stop-color="{t.elevated}" stop-opacity="0"/>
@@ -709,70 +1351,140 @@ def render_telemetry_svg(cache: dict[str, Any], theme: Theme) -> str:
   </defs>
 
   <!-- Outer archival canvas frame -->
-  <rect x="0.5" y="0.5" width="899" height="255" rx="10" fill="{t.canvas}" stroke="{t.rule}"/>
-  <line x1="1" y1="34.5" x2="899" y2="34.5" stroke="{t.rule}"/>
+  <rect x="0.5" y="0.5" width="899" height="289" rx="10" fill="{t.canvas}" stroke="{t.rule}"/>
+  <line x1="1" y1="38.5" x2="899" y2="38.5" stroke="{t.rule}"/>
 
-  <!-- Top rail -->
-  <text class="mono rail" x="20" y="21"><tspan fill="{t.accent_text}" font-weight="700">PLATE 02</tspan>  &#xB7;  LIVE ENGINEERING &amp; CIVIC LEDGER</text>
-  <rect x="718" y="7" width="162" height="20" rx="10" fill="{t.teal_soft}"/>
-  <circle class="pulse" cx="731" cy="17" r="3.4" fill="{t.teal}"/>
-  <circle cx="731" cy="17" r="3" fill="{t.teal}"/>
-  <text class="mono" x="741" y="20.5" font-size="9.2" font-weight="700" fill="{t.teal}" letter-spacing="0.45">SYNCED {escape(synced_date)} UTC</text>
+  <!-- Persistent top telemetry rail -->
+  <text class="mono rail" x="24" y="23"><tspan fill="{t.accent_text}" font-weight="700">PLATE 02</tspan>  &#xB7;  KINETIC TELEMETRY DECK</text>
+  <text class="mono rail-stat" x="304" y="23">{total_contributions:,} COMMITS  &#xB7;  {active_days}D ACTIVE  &#xB7;  {active_streak}D STREAK</text>
+  <rect x="718" y="9" width="162" height="20" rx="10" fill="{t.teal_soft}"/>
+  <circle class="pulse" cx="731" cy="19" r="3.4" fill="{t.teal}"/>
+  <circle cx="731" cy="19" r="3" fill="{t.teal}"/>
+  <text class="mono" x="741" y="22.5" font-size="9.1" font-weight="700" fill="{t.teal}" letter-spacing="0.4">SYNCED {escape(synced_date)} UTC</text>
 
-  <!-- Panel 1: 52-Week Shipping Cadence -->
-  <rect class="panel" x="20" y="46" width="314" height="194" rx="8"/>
-  <text class="mono p-head" x="34" y="66" fill="{t.accent_text}">01  &#xB7;  52-WEEK CADENCE</text>
-  <text class="mono p-meta" x="320" y="66" text-anchor="end">PEAK {peak_week:,}/WK</text>
-  <text x="34" y="99"><tspan class="serif kpi">{total_contributions:,}</tspan><tspan class="kpi-unit" dx="7">contributions</tspan></text>
-  <text class="mono sub" x="34" y="117">{active_days} active days  &#xB7;  {active_streak}d streak  &#xB7;  {public_repos} public</text>
-  <line x1="34" y1="138" x2="320" y2="138" stroke="{t.rule}" stroke-dasharray="2 3"/>
-  <line x1="34" y1="173" x2="320" y2="173" stroke="{t.rule}" stroke-dasharray="2 3"/>
-  <g>
+  <!-- Synchronized 3-lens tabs & progress scrubber (hidden in reduced-motion print summary) -->
+  <g class="lens-tabs">
+    <text class="mono tab-lbl tab-1-txt" x="24" y="57">01  &#xB7;  52-WEEK CADENCE &amp; CODE</text>
+    <rect x="24" y="64" width="274" height="2.5" rx="1.25" fill="{t.rule}"/>
+    <rect class="scrub-1" x="24" y="64" width="274" height="2.5" rx="1.25" fill="{t.accent_fill}"/>
+
+    <text class="mono tab-lbl tab-2-txt" x="312" y="57">02  &#xB7;  TORONTO CIVIC ATLAS</text>
+    <rect x="312" y="64" width="274" height="2.5" rx="1.25" fill="{t.rule}"/>
+    <rect class="scrub-2" x="312" y="64" width="274" height="2.5" rx="1.25" fill="{t.teal}"/>
+
+    <text class="mono tab-lbl tab-3-txt" x="600" y="57">03  &#xB7;  AUDITED MODEL PROOF</text>
+    <rect x="600" y="64" width="276" height="2.5" rx="1.25" fill="{t.rule}"/>
+    <rect class="scrub-3" x="600" y="64" width="276" height="2.5" rx="1.25" fill="{t.accent_fill}"/>
+  </g>
+
+  <!-- Elevated kinetic stage card -->
+  <rect class="stage" x="20" y="76" width="860" height="198" rx="6"/>
+
+  <!-- Animated 3-lens deck -->
+  <g class="lens-deck">
+    <!-- LENS 01: 52-Week Engineering Cadence & Core Code Mix (0s-7s) -->
+    <g class="lens-1">
+      <text class="mono p-head" x="40" y="98" fill="{t.accent_text}">SHIPPING CADENCE  &#xB7;  GITHUB GRAPHQL</text>
+      <text class="mono p-meta" x="552" y="98" text-anchor="end">PEAK {peak_week:,}/WK  &#xB7;  {public_repos} PUBLIC REPOS</text>
+      <text x="40" y="131"><tspan class="serif kpi">{total_contributions:,}</tspan><tspan class="kpi-unit" dx="8">contributions across {active_days} active coding days</tspan></text>
+      <line x1="40" y1="162" x2="552" y2="162" stroke="{t.rule}" stroke-dasharray="2 4"/>
+      <line x1="40" y1="200" x2="552" y2="200" stroke="{t.rule}" stroke-dasharray="2 4"/>
+      <g class="l1-bars">
 {chr(10).join(cadence_bars)}
-  </g>
-  <line x1="34" y1="208.5" x2="320" y2="208.5" stroke="{t.rule_strong}"/>
-  <circle cx="{peak_x:.2f}" cy="134" r="2.2" fill="{t.accent_fill}"/>
-  <text class="mono p-meta" x="34" y="229">{escape(first_month)}</text>
-  <text class="mono p-meta" x="177" y="229" text-anchor="middle">ROLLING 52W</text>
-  <text class="mono p-meta" x="320" y="229" text-anchor="end">{escape(last_month)}</text>
+      </g>
+      <path class="l1-spark" d="{spark_d}" fill="none" stroke="{t.accent_fill}" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+      <circle cx="{peak_px:.1f}" cy="{peak_py - 5:.1f}" r="2.6" fill="{t.accent_fill}"/>
+      <line x1="40" y1="238.5" x2="552" y2="238.5" stroke="{t.rule_strong}"/>
+      <text class="mono p-meta" x="40" y="256">{escape(first_month)}</text>
+      <text class="mono p-meta" x="296" y="256" text-anchor="middle">ROLLING 52-WEEK WINDOW</text>
+      <text class="mono p-meta" x="552" y="256" text-anchor="end">{escape(last_month)}</text>
 
-  <!-- Panel 2: Toronto Civic Atlas Open-Data Ledger -->
-  <rect class="panel" x="348" y="46" width="274" height="194" rx="8"/>
-  <text class="mono p-head" x="362" y="66" fill="{t.teal}">02  &#xB7;  TORONTO CIVIC ATLAS</text>
-  <text class="mono p-meta" x="608" y="66" text-anchor="end">LIVE CKAN</text>
-  <text x="362" y="99"><tspan class="serif kpi">{escape(rows_short)}</tspan><tspan class="kpi-unit" dx="7">audited rows</tspan></text>
-  <line x1="362" y1="114" x2="608" y2="114" stroke="{t.rule}"/>
+      <line x1="574" y1="92" x2="574" y2="258" stroke="{t.rule}"/>
 
-  <text class="ledger-label" x="362" y="133">CKAN Packages</text>
-  <text class="mono ledger-val" x="608" y="133" text-anchor="end">{ckan_packages:,}</text>
-  <line x1="362" y1="142" x2="608" y2="142" stroke="{t.rule}" stroke-dasharray="1 3"/>
-
-  <text class="ledger-label" x="362" y="157">Active STRs (Live)</text>
-  <text class="mono ledger-val" x="608" y="157" text-anchor="end">{active_strs:,}</text>
-  <line x1="362" y1="166" x2="608" y2="166" stroke="{t.rule}" stroke-dasharray="1 3"/>
-
-  <text class="ledger-label" x="362" y="181">Published Civic Studies</text>
-  <text class="mono ledger-val" x="608" y="181" text-anchor="end">{published_studies}</text>
-  <line x1="362" y1="190" x2="608" y2="190" stroke="{t.rule}" stroke-dasharray="1 3"/>
-
-  <text class="ledger-label" x="362" y="205">Audited Datasets</text>
-  <text class="mono ledger-val" x="608" y="205" text-anchor="end">{audited_datasets}</text>
-
-  <text class="mono p-meta" x="362" y="229">REFRESHED {escape(lab_refreshed)}  &#xB7;  TOTHEDATA.ORG/ATLAS</text>
-
-  <!-- Panel 3: Core Code Mix -->
-  <rect class="panel" x="636" y="46" width="244" height="194" rx="8"/>
-  <text class="mono p-head" x="650" y="66" fill="{t.accent_text}">03  &#xB7;  CORE CODE MIX</text>
-  <text class="mono p-meta" x="650" y="83">PUBLIC + FLAGSHIP  &#xB7;  EXCL. IPYNB/HTML</text>
-  <g clip-path="url(#lang-bar-clip)">
-    <rect x="650" y="95" width="216" height="10" fill="{t.surface}"/>
+      <text class="mono p-head" x="594" y="98" fill="{t.accent_text}">CORE CODE MIX</text>
+      <text class="mono p-meta" x="594" y="114">OWNED + FLAGSHIP  &#xB7;  EXCL. IPYNB/HTML</text>
+      <g clip-path="url(#lang-bar-clip)">
+        <rect x="594" y="128" width="266" height="10" fill="{t.surface}"/>
 {chr(10).join(lang_bars)}
-    <rect class="sheen" x="600" y="95" width="46" height="10" fill="url(#sheen-grad)"/>
-  </g>
-  <g>
+        <rect class="sheen" x="540" y="128" width="52" height="10" fill="url(#sheen-grad)"/>
+      </g>
 {chr(10).join(lang_rows)}
+      <text class="mono p-meta" x="594" y="256">INCL. CKAN-MCP, FREIGHT-FLOW, BAB</text>
+    </g>
+
+    <!-- LENS 02: Toronto Civic Atlas Live CKAN Open-Data Ledger (7s-14s) -->
+    <g class="lens-2">
+      <text class="mono p-head" x="40" y="98" fill="{t.teal}">TORONTO CIVIC ATLAS  &#xB7;  LIVE CKAN LEDGER</text>
+      <text x="40" y="135"><tspan class="serif kpi">{escape(rows_short)}</tspan><tspan class="kpi-unit" dx="8">audited civic rows</tspan></text>
+      <text class="mono p-meta" x="40" y="153">TOTHEDATA-OPEN-DATA-LAB  &#xB7;  REFRESHED {escape(lab_refreshed)}</text>
+
+      <rect x="40" y="170" width="166" height="68" rx="4" fill="{t.canvas}" stroke="{t.rule}"/>
+      <text class="serif kpi-sm" x="54" y="201">{ckan_packages:,}</text>
+      <text class="mono p-meta" x="54" y="218">CKAN PACKAGES</text>
+      <text class="mono p-meta" x="54" y="230" fill="{t.teal}">LIVE PORTAL SYNC</text>
+
+      <rect x="218" y="170" width="166" height="68" rx="4" fill="{t.canvas}" stroke="{t.rule}"/>
+      <text class="serif kpi-sm" x="232" y="201">{active_strs:,}</text>
+      <text class="mono p-meta" x="232" y="218">ACTIVE STRs</text>
+      <text class="mono p-meta" x="232" y="230" fill="{t.accent_text}">CITY REGISTRY</text>
+
+      <text class="mono p-meta" x="40" y="256">SOURCE: CITY OF TORONTO OPEN DATA (OGL-TORONTO)</text>
+
+      <line x1="404" y1="92" x2="404" y2="258" stroke="{t.rule}"/>
+
+{chr(10).join(gauge_elems)}
+    </g>
+
+    <!-- LENS 03: Audited Model & Production Proof (14s-21s) -->
+    <g class="lens-3">
+      <text class="mono p-head" x="40" y="96" fill="{t.accent_text}">AUDITED PRODUCTION &amp; MODEL PROOF  &#xB7;  VERIFIED OUTCOMES</text>
+      <text class="mono p-meta" x="860" y="96" text-anchor="end">TOTHEDATA.ORG / RESUME</text>
+{chr(10).join(proof_elems)}
+    </g>
   </g>
-  <text class="mono p-meta" x="650" y="229">INCL. CKAN-MCP, FREIGHT-FLOW, BAB</text>
+
+  <!-- Static non-overlapping 3-column print summary shown ONLY when prefers-reduced-motion: reduce -->
+  <g class="reduced-summary">
+    <text class="mono p-head" x="40" y="61" fill="{t.muted}">REDUCED-MOTION PRINT EDITION  &#xB7;  ALL 3 TELEMETRY LENSES</text>
+
+    <!-- Col 1: Cadence & Code -->
+    <text class="mono p-head" x="40" y="98" fill="{t.accent_text}">01  &#xB7;  CADENCE &amp; CODE</text>
+    <text x="40" y="129"><tspan class="serif kpi-sm">{total_contributions:,}</tspan><tspan class="kpi-unit" dx="6">commits</tspan></text>
+    <text class="mono p-meta" x="40" y="146">{active_days}D ACTIVE  &#xB7;  PEAK {peak_week:,}/WK</text>
+    <line x1="40" y1="158" x2="284" y2="158" stroke="{t.rule}"/>
+{chr(10).join(reduced_lang_rows)}
+    <text class="mono p-meta" x="40" y="256">PUBLIC + FLAGSHIP (EXCL. IPYNB/HTML)</text>
+
+    <line x1="304" y1="92" x2="304" y2="258" stroke="{t.rule}"/>
+
+    <!-- Col 2: Toronto Civic Atlas -->
+    <text class="mono p-head" x="324" y="98" fill="{t.teal}">02  &#xB7;  TORONTO CIVIC ATLAS</text>
+    <text x="324" y="129"><tspan class="serif kpi-sm">{escape(rows_short)}</tspan><tspan class="kpi-unit" dx="6">audited rows</tspan></text>
+    <text class="mono p-meta" x="324" y="146">REFRESHED {escape(lab_refreshed)} · LIVE CKAN</text>
+    <line x1="324" y1="158" x2="574" y2="158" stroke="{t.rule}"/>
+    <text class="row-lbl" x="324" y="178">CKAN Packages</text>
+    <text class="mono row-val" x="574" y="178" text-anchor="end">{ckan_packages:,}</text>
+    <text class="row-lbl" x="324" y="198">Active STRs (Live)</text>
+    <text class="mono row-val" x="574" y="198" text-anchor="end">{active_strs:,}</text>
+    <text class="row-lbl" x="324" y="218">Published Studies</text>
+    <text class="mono row-val" x="574" y="218" text-anchor="end">{published_studies} ({audited_datasets} datasets)</text>
+    <text class="row-lbl" x="324" y="238">Pre-2020 Permits</text>
+    <text class="mono row-val" x="574" y="238" text-anchor="end">{zombie_pre2020_pct:.1f}% ({zombie_pre2020_count:,})</text>
+    <text class="mono p-meta" x="324" y="256">TOTHEDATA.ORG/ATLAS</text>
+
+    <line x1="594" y1="92" x2="594" y2="258" stroke="{t.rule}"/>
+
+    <!-- Col 3: Audited Model Proof -->
+    <text class="mono p-head" x="614" y="98" fill="{t.accent_text}">03  &#xB7;  AUDITED PROOF</text>
+    <text class="row-lbl" x="614" y="124"><tspan class="mono row-val" fill="{t.accent_text}">CIBC</tspan>  14M records · SAS/SQL &amp; Tableau</text>
+    <text class="row-lbl" x="614" y="149"><tspan class="mono row-val" fill="{t.teal}">ACCENTURE</tspan>  +60% detection recall</text>
+    <text class="mono p-meta" x="614" y="164">10+ SOURCES · ~$3K/MO AWS · +50% VELOCITY</text>
+    <line x1="614" y1="176" x2="860" y2="176" stroke="{t.rule}"/>
+    <text class="row-lbl" x="614" y="198"><tspan class="mono row-val" fill="{t.amber}">FREIGHT FLOW</tspan>  4.73% 6-mo MAPE</text>
+    <text class="mono p-meta" x="614" y="213">9+ YRS STATCAN WDS · +13.95% YOY YTD</text>
+    <text class="row-lbl" x="614" y="236"><tspan class="mono row-val" fill="{t.accent_text}">BAB RISK</tspan>  +8.51%/yr 96-yr alpha</text>
+    <text class="mono p-meta" x="614" y="251">0.70 SHARPE · +2.32% US / +19.98% CA</text>
+  </g>
 </svg>
 """
     assert_github_svg_safe(svg)
@@ -874,6 +1586,8 @@ def generate_all(
     assets_dir: Path,
     readme_path: Path | None,
     write_cache: bool,
+    geometry_path: Path = ROOT / "data" / "toronto_atlas_geometry.json",
+    fonts_path: Path = ROOT / "data" / "embedded_fonts.json",
 ) -> dict[str, Any]:
     cache = load_cache(cache_path)
     warnings: list[str] = []
@@ -884,10 +1598,13 @@ def generate_all(
     elif not cache or not cache.get("github") or not cache.get("civic_atlas"):
         raise RuntimeError(f"Offline mode requires a populated cache at {cache_path}")
 
+    atlas_geo = load_static_json(geometry_path)
+    fonts = load_static_json(fonts_path) if fonts_path.exists() else {}
+
     assets_dir.mkdir(parents=True, exist_ok=True)
     for theme_name, theme in THEMES.items():
-        header_svg = render_header_svg(cache, theme)
-        telemetry_svg = render_telemetry_svg(cache, theme)
+        header_svg = render_header_svg(cache, theme, atlas_geo=atlas_geo, fonts=fonts)
+        telemetry_svg = render_telemetry_svg(cache, theme, fonts=fonts)
         (assets_dir / f"header-{theme_name}.svg").write_text(header_svg, encoding="utf-8")
         (assets_dir / f"telemetry-{theme_name}.svg").write_text(telemetry_svg, encoding="utf-8")
 
@@ -905,6 +1622,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--strict", action="store_true", help="Fail instead of falling back to cache on fetch errors.")
     parser.add_argument("--username", default=os.environ.get("GITHUB_USERNAME", DEFAULT_USERNAME))
     parser.add_argument("--cache", type=Path, default=ROOT / "data" / "telemetry_cache.json")
+    parser.add_argument("--geometry", type=Path, default=ROOT / "data" / "toronto_atlas_geometry.json")
+    parser.add_argument("--fonts", type=Path, default=ROOT / "data" / "embedded_fonts.json")
     parser.add_argument("--assets-dir", type=Path, default=ROOT / "assets")
     parser.add_argument("--readme", type=Path, default=ROOT / "README.md")
     parser.add_argument("--skip-readme", action="store_true", help="Do not update README.md feed markers.")
@@ -920,6 +1639,8 @@ def main(argv: list[str] | None = None) -> int:
             assets_dir=args.assets_dir,
             readme_path=None if args.skip_readme else args.readme,
             write_cache=not args.no_write_cache,
+            geometry_path=args.geometry,
+            fonts_path=args.fonts,
         )
     except Exception as exc:
         print(f"error: {exc}", file=sys.stderr)

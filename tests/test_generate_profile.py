@@ -8,7 +8,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
 import generate_profile as gp  # noqa: E402
 
 
@@ -45,7 +46,8 @@ SAMPLE_GRAPHQL_USER = {
                 "defaultBranchRef": {
                     "target": {
                         "committedDate": "2026-12-27T21:44:26Z",
-                        "messageHeadline": "chore(data): refresh Toronto CKAN lab data (557 packages)",
+                        "message": "chore(data): refresh Toronto CKAN lab data (557 packages, 8454 active STRs)\n\nBody",
+                        "messageHeadline": "chore(data): refresh Toronto CKAN lab data (557 packages, 8454 active…",
                         "oid": "abcdef1234567",
                     }
                 },
@@ -65,6 +67,7 @@ SAMPLE_GRAPHQL_USER = {
                 "defaultBranchRef": {
                     "target": {
                         "committedDate": "2026-12-27T18:00:00Z",
+                        "message": "Merge pull request #7 from ruchir321/feat/pr6-local-hybrid",
                         "messageHeadline": "Merge pull request #7 from ruchir321/feat/pr6-local-hybrid",
                         "oid": "1234567abcdef",
                     }
@@ -97,6 +100,7 @@ SAMPLE_GRAPHQL_USER = {
                 "defaultBranchRef": {
                     "target": {
                         "committedDate": "2026-12-26T20:00:00Z",
+                        "message": "feat: Spatial Civic Atlas polish",
                         "messageHeadline": "feat: Spatial Civic Atlas polish",
                         "oid": "9876543abcdef",
                     }
@@ -121,7 +125,15 @@ SAMPLE_TORONTO_LAB = {
         "auditedDatasetCount": 20,
         "sources": {"strRegistry": {"totalActiveRows": 8454}},
     },
-    "kpis": {"liveCatalogPackages": 557, "auditedRows": 11747206, "strActiveTotal": 8454},
+    "kpis": {
+        "liveCatalogPackages": 557,
+        "refreshed20252026Count": 386,
+        "auditedRows": 11747206,
+        "strActiveTotal": 8454,
+        "strDowntownCitySharePct": 50.35,
+        "zombiePre2020SharePct": 46.96,
+        "zombiePre2020Count": 86781,
+    },
     "catalog": {"summary": {"liveCkanDatasets": 557}},
     "ep01_311": {"title": "311 Ward Map"},
     "issue01_ttc": {"title": "TTC Heartbeat"},
@@ -149,6 +161,11 @@ SAMPLE_RSS_XML = b"""<?xml version="1.0" encoding="UTF-8"?>
 
 
 class TestGenerateProfile(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.atlas_geo = gp.load_static_json(REPO_ROOT / "data" / "toronto_atlas_geometry.json")
+        cls.fonts = gp.load_static_json(REPO_ROOT / "data" / "embedded_fonts.json")
+
     def test_summarize_github_includes_flagship_forks_and_excludes_noise(self) -> None:
         summary = gp.summarize_github_graphql(SAMPLE_GRAPHQL_USER)
         self.assertEqual(summary["total_contributions"], 5257)
@@ -185,6 +202,7 @@ class TestGenerateProfile(unittest.TestCase):
         self.assertEqual(parsed["audited_datasets"], 20)
         self.assertEqual(parsed["active_strs"], 8454)
         self.assertEqual(parsed["published_studies"], 5)
+        self.assertEqual(parsed["refreshed_2025_2026"], 386)
         self.assertEqual(parsed["refreshed_date"], "2026-12-27")
 
     def test_parse_rss_feed_sanitizes_pipes_and_em_dashes(self) -> None:
@@ -195,17 +213,39 @@ class TestGenerateProfile(unittest.TestCase):
         self.assertNotIn("|", items[1]["title"])
         self.assertNotIn("\u2014", items[1]["title"])
 
-    def test_svgs_comply_with_github_sanitizer_and_tokens(self) -> None:
+    def test_svgs_comply_with_sanitizer_fonts_geometry_and_size_budget(self) -> None:
         cache = {
             "github": gp.summarize_github_graphql(SAMPLE_GRAPHQL_USER),
             "civic_atlas": gp.parse_toronto_atlas(SAMPLE_TORONTO_LAB),
             "rss_items": gp.parse_rss_feed(SAMPLE_RSS_XML),
         }
+        self.assertEqual(len(self.atlas_geo["wards"]), 25)
+
         for theme_name, theme in gp.THEMES.items():
-            hdr = gp.render_header_svg(cache, theme)
-            tel = gp.render_telemetry_svg(cache, theme)
+            hdr = gp.render_header_svg(cache, theme, atlas_geo=self.atlas_geo, fonts=self.fonts)
+            tel = gp.render_telemetry_svg(cache, theme, fonts=self.fonts)
             gp.assert_github_svg_safe(hdr)
             gp.assert_github_svg_safe(tel)
+
+            # Size budget (< 220 KB per SVG including embedded base64 WOFF2 fonts)
+            self.assertLess(len(hdr.encode("utf-8")), 220_000)
+            self.assertLess(len(tel.encode("utf-8")), 220_000)
+
+            # Embedded WOFF2 brand fonts + real isometric geometry + SMIL packets + reduced-motion guard
+            self.assertIn("data:font/woff2;base64,", hdr)
+            self.assertIn("data:font/woff2;base64,", tel)
+            self.assertEqual(hdr.count('class="ward-prism'), 25)
+            self.assertIn("<animateMotion", hdr)
+            self.assertIn(".smil-motion { display: none; }", hdr)
+            self.assertIn("CN TOWER", hdr)
+
+            # Kinetic 3-lens deck + static reduced-motion summary
+            self.assertIn('class="lens-1"', tel)
+            self.assertIn('class="lens-2"', tel)
+            self.assertIn('class="lens-3"', tel)
+            self.assertIn('class="reduced-summary"', tel)
+
+            # Locked tokens and factual accuracy
             self.assertIn(theme.canvas, hdr)
             self.assertIn(theme.accent_text, hdr)
             self.assertIn(theme.canvas, tel)
@@ -214,12 +254,14 @@ class TestGenerateProfile(unittest.TestCase):
             self.assertIn("11.7M+", tel)
             self.assertIn("5,257", tel)
             self.assertIn("Python", tel)
+            self.assertIn("+60% detection recall", hdr)
+            self.assertIn("detection recall", tel)
+            self.assertNotIn("+60% accuracy", hdr.lower())
+            self.assertNotIn("+60% accuracy", tel.lower())
             self.assertNotIn("\u2014", hdr)
             self.assertNotIn("\u2014", tel)
             self.assertNotIn("ruchir321.github.io", hdr)
             self.assertNotIn("ruchir321.github.io", tel)
-            self.assertNotIn("+60% accuracy", hdr)
-            self.assertIn("+60% detection recall", hdr)
             self.assertEqual(theme_name, theme.name)
 
     def test_soft_fallback_and_readme_injection(self) -> None:
@@ -266,7 +308,7 @@ class TestGenerateProfile(unittest.TestCase):
 
             readme_text = readme_path.read_text(encoding="utf-8")
             self.assertIn("Deleting 46% of an AI-Written Codebase", readme_text)
-            self.assertIn("tothedata-open-data-lab", readme_text)
+            self.assertIn("(557 packages, 8454 active STRs)", readme_text)
             self.assertNotIn("stale", readme_text)
 
             # Second offline run must be byte-for-byte deterministic and report no README diff.
