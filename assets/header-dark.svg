@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 205" width="900" height="205" role="img" aria-labelledby="hdr-title hdr-desc">
+  <title id="hdr-title">Ruchir Attri: Data Science, BI, Risk Analytics and Applied AI</title>
+  <desc id="hdr-desc">Spatial Civic Atlas editorial masthead for Ruchir Attri in Toronto, ON. TOtheData founder and Toronto Open Data Awards 2025 Honorable Mention. Former CIBC Data Scientist and Accenture Machine Learning Engineer. 557 CKAN packages and 11.7M+ audited rows.</desc>
+  <style>
+    svg { fill: #F4F3EE; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .serif { font-family: Georgia, 'Times New Roman', serif; }
+    .rail { font-size: 9.5px; letter-spacing: 1.15px; fill: #9A9890; }
+    .display { font-size: 38px; font-weight: 700; letter-spacing: -0.6px; fill: #F4F3EE; }
+    .subtitle { font-size: 14px; font-weight: 500; fill: #C9C8C0; }
+    .award { font-size: 10.5px; font-weight: 600; letter-spacing: 0.45px; fill: #F58A67; }
+    .caption { font-size: 8.8px; letter-spacing: 0.85px; fill: #9A9890; }
+    .proof-org { font-size: 9.5px; font-weight: 700; letter-spacing: 0.9px; }
+    .proof-val { font-size: 10.5px; fill: #C9C8C0; }
+    .scan-line { stroke-dasharray: 44 232; animation: horizon-scan 9s linear infinite; }
+    .pulse-ring { animation: civic-pulse 3s ease-out infinite; transform-origin: 741px 52px; }
+    @keyframes horizon-scan { from { stroke-dashoffset: 276; } to { stroke-dashoffset: 0; } }
+    @keyframes civic-pulse { 0% { opacity: 0.75; transform: scale(1); } 75%, 100% { opacity: 0; transform: scale(3.2); } }
+    @media (prefers-reduced-motion: reduce) {
+      .scan-line, .pulse-ring { animation: none; }
+      .pulse-ring { opacity: 0; }
+    }
+  </style>
+  <defs>
+    <clipPath id="hdr-clip">
+      <rect x="0.5" y="0.5" width="899" height="204" rx="10"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#hdr-clip)">
+    <rect x="0" y="0" width="900" height="205" fill="#0D0E10"/>
+    <rect x="0" y="164" width="900" height="41" fill="#101115"/>
+  </g>
+  <rect x="0.5" y="0.5" width="899" height="204" rx="10" fill="none" stroke="#262830"/>
+  <line x1="1" y1="34.5" x2="899" y2="34.5" stroke="#262830"/>
+  <line x1="1" y1="164.5" x2="899" y2="164.5" stroke="#262830"/>
+
+  <!-- Top editorial metadata rail -->
+  <text class="mono rail" x="24" y="21"><tspan fill="#F58A67" font-weight="700">PLATE 01</tspan>  &#xB7;  TOTHEDATA.ORG  &#xB7;  SPATIAL CIVIC ATLAS</text>
+  <text class="mono rail" x="876" y="21" text-anchor="end">43.6532&#xB0; N, 79.3832&#xB0; W  &#xB7;  TORONTO, ON</text>
+
+  <!-- Left terracotta focal sliver and masthead typography -->
+  <rect x="24" y="54" width="3.5" height="88" rx="1.75" fill="#F07148"/>
+  <text class="serif display" x="42" y="90">Ruchir Attri</text>
+  <text class="subtitle" x="42" y="116">Data Science, BI, Risk Analytics &amp; Applied AI  &#xB7;  Toronto, ON</text>
+  <text class="mono award" x="42" y="139">TOtheData  &#xB7;  Toronto Open Data Awards 2025 Honorable Mention</text>
+
+  <!-- Right civic skyline & telemetry hairline schematic -->
+  <g>
+    <line x1="598" y1="68" x2="874" y2="68" stroke="#262830" stroke-dasharray="2 4"/>
+    <line x1="598" y1="100" x2="874" y2="100" stroke="#262830" stroke-dasharray="2 4"/>
+    <rect x="602" y="114" width="8" height="18" rx="1.5" fill="#3E4250" opacity="0.88"/>
+    <rect x="615" y="104" width="8" height="28" rx="1.5" fill="#3E4250" opacity="0.88"/>
+    <rect x="628" y="110" width="8" height="22" rx="1.5" fill="#194945" opacity="0.88"/>
+    <rect x="641" y="94" width="8" height="38" rx="1.5" fill="#176A63" opacity="0.88"/>
+    <rect x="654" y="102" width="8" height="30" rx="1.5" fill="#194945" opacity="0.88"/>
+    <rect x="667" y="82" width="9" height="50" rx="1.5" fill="#199488" opacity="0.88"/>
+    <rect x="681" y="96" width="8" height="36" rx="1.5" fill="#176A63" opacity="0.88"/>
+    <rect x="694" y="88" width="8" height="44" rx="1.5" fill="#199488" opacity="0.88"/>
+    <rect x="707" y="106" width="8" height="26" rx="1.5" fill="#194945" opacity="0.88"/>
+    <rect x="720" y="76" width="9" height="56" rx="1.5" fill="#2DD4BF" opacity="0.88"/>
+    <rect x="753" y="86" width="8" height="46" rx="1.5" fill="#199488" opacity="0.88"/>
+    <rect x="766" y="98" width="8" height="34" rx="1.5" fill="#176A63" opacity="0.88"/>
+    <rect x="779" y="72" width="9" height="60" rx="1.5" fill="#F07148" opacity="0.88"/>
+    <rect x="793" y="90" width="8" height="42" rx="1.5" fill="#176A63" opacity="0.88"/>
+    <rect x="806" y="104" width="8" height="28" rx="1.5" fill="#194945" opacity="0.88"/>
+    <rect x="819" y="96" width="8" height="36" rx="1.5" fill="#176A63" opacity="0.88"/>
+    <rect x="832" y="108" width="8" height="24" rx="1.5" fill="#3E4250" opacity="0.88"/>
+    <rect x="845" y="100" width="8" height="32" rx="1.5" fill="#194945" opacity="0.88"/>
+    <rect x="858" y="114" width="8" height="18" rx="1.5" fill="#3E4250" opacity="0.88"/>
+    <path d="M741 52 V132 M736 74 H746 M738 71 H744 M737 77 H745" stroke="#F4F3EE" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/>
+    <circle cx="741" cy="52" r="2.1" fill="#F07148"/>
+    <circle class="pulse-ring" cx="741" cy="52" r="2.2" fill="none" stroke="#F07148" stroke-width="1.2"/>
+    <line x1="598" y1="132.5" x2="874" y2="132.5" stroke="#3E4250" stroke-width="1"/>
+    <line class="scan-line" x1="598" y1="132.5" x2="874" y2="132.5" stroke="#F07148" stroke-width="1.75" stroke-linecap="round"/>
+    <text class="mono caption" x="874" y="149" text-anchor="end">25 WARDS  &#xB7;  EX-CIBC &amp; ACCENTURE  &#xB7;  UBC MBAN</text>
+  </g>
+
+  <!-- Bottom verified proof ledger strip -->
+  <text x="24" y="188"><tspan class="mono proof-org" fill="#F58A67">CIBC</tspan><tspan class="proof-val">  &#xB7;  14M client records, SAS/SQL &amp; Tableau BI</tspan></text>
+  <line x1="322" y1="175" x2="322" y2="195" stroke="#3E4250"/>
+  <text x="336" y="188"><tspan class="mono proof-org" fill="#F58A67">ACCENTURE</tspan><tspan class="proof-val">  &#xB7;  +60% detection recall, 10+ sources</tspan></text>
+  <line x1="628" y1="175" x2="628" y2="195" stroke="#3E4250"/>
+  <text x="642" y="188"><tspan class="mono proof-org" fill="#2DD4BF">ATLAS</tspan><tspan class="proof-val">  &#xB7;  557 CKAN pkgs, 11.7M+ rows</tspan></text>
+</svg>

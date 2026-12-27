@@ -1,103 +1,175 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 228" width="860" height="228" role="img" aria-labelledby="title desc">
-  <title id="title">GitHub telemetry through 2026-12-27 UTC</title>
-  <desc id="desc">5,219 contributions across 150 active days. Latest streak of 53 days. 22 repositories, 22 public. Peak week of 1,112 contributions. Language mix by bytes in owned non-fork repositories. Jupyter Notebook 64.5%, Astro 12.6%, HTML 10.0%, TypeScript 5.0%, JavaScript 3.5%, Other 4.4%</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 256" width="900" height="256" role="img" aria-labelledby="tel-title tel-desc">
+  <title id="tel-title">Live GitHub and Toronto Civic Atlas Telemetry through 2026-12-27 UTC</title>
+  <desc id="tel-desc">5,257 GitHub contributions across 149 active days and 53-day streak, peak 1,112 per week across 23 public repositories. Toronto Civic Atlas: 557 CKAN packages, 11,747,206 audited rows, 8,454 active short-term rentals, 5 published studies refreshed 2026-12-27. Core code mix: Python 41.2%, Astro 29.9%, TypeScript 16.7%, JavaScript 8.8%, MDX 3.3%.</desc>
   <style>
-    svg { fill: #0E1015; font: 10px ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
-    .head { fill: #555B66; letter-spacing: 1.4px; white-space: pre; }
-    .well { fill: #FDFDFB; stroke: #D6D8DC; }
-    .value { font: bold 25px Georgia, 'Times New Roman', serif; }
-    .label { font: bold 9.5px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .85px; fill: #3B4049; }
-    .name { font: 10.5px 'Segoe UI', Helvetica, Arial, sans-serif; fill: #3B4049; }
-    .pulse { animation: ping 2.6s ease-out infinite; }
-    .sheen { animation: sweep 6s ease-in-out infinite; }
-    @keyframes ping { 0% { r: 3px; opacity: .7 } 80%,100% { r: 9px; opacity: 0 } }
-    @keyframes sweep { 0%,30% { transform: translateX(0) } 85%,100% { transform: translateX(302px) } }
-    @media (prefers-reduced-motion: reduce) { .moving { display: none; animation: none; } }
+    svg { fill: #111111; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .serif { font-family: Georgia, 'Times New Roman', serif; }
+    .rail { font-size: 9.5px; letter-spacing: 1.15px; fill: #595751; }
+    .panel { fill: #FFFFFF; stroke: #DAD7CE; }
+    .p-head { font-size: 9.5px; font-weight: 700; letter-spacing: 0.9px; }
+    .p-meta { font-size: 8.5px; letter-spacing: 0.65px; fill: #595751; }
+    .kpi { font-size: 27px; font-weight: 700; fill: #111111; letter-spacing: -0.4px; }
+    .kpi-unit { font-size: 11px; fill: #595751; font-weight: 500; }
+    .sub { font-size: 9.2px; fill: #3B3A36; }
+    .ledger-label { font-size: 10.5px; fill: #3B3A36; }
+    .ledger-val { font-size: 11px; font-weight: 700; fill: #111111; }
+    .lang-name { font-size: 11px; fill: #3B3A36; }
+    .lang-val { font-size: 10.5px; font-weight: 700; fill: #111111; }
+    .pulse { animation: status-ping 2.8s ease-out infinite; transform-origin: 711px 17px; }
+    .sheen { animation: bar-sweep 7s ease-in-out infinite; }
+    @keyframes status-ping { 0% { opacity: 0.75; transform: scale(1); } 75%, 100% { opacity: 0; transform: scale(2.8); } }
+    @keyframes bar-sweep { 0%, 35% { transform: translateX(0); } 85%, 100% { transform: translateX(276px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse, .sheen { animation: none; }
+      .pulse { opacity: 0; }
+      .sheen { display: none; }
+    }
   </style>
   <defs>
-    <linearGradient id="area" x2="0" y2="1">
-      <stop stop-color="#1E40AF" stop-opacity=".42"/>
-      <stop offset="1" stop-color="#1E40AF" stop-opacity=".04"/>
+    <clipPath id="lang-bar-clip">
+      <rect x="650" y="95" width="216" height="10" rx="5"/>
+    </clipPath>
+    <linearGradient id="sheen-grad">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
-    <radialGradient id="glow">
-      <stop stop-color="#1E40AF" stop-opacity=".8"/>
-      <stop offset="1" stop-color="#1E40AF" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="shine">
-      <stop stop-color="#FDFDFB" stop-opacity="0"/>
-      <stop offset=".5" stop-color="#FDFDFB" stop-opacity=".32"/>
-      <stop offset="1" stop-color="#FDFDFB" stop-opacity="0"/>
-    </linearGradient>
-    <clipPath id="plot"><rect x="22" y="130" width="524" height="82"/></clipPath>
-    <clipPath id="bar"><rect x="576" y="133" width="250" height="9" rx="4.5"/></clipPath>
   </defs>
-  <rect x=".5" y=".5" width="859" height="227" rx="10" fill="#F5F5F2" stroke="#D6D8DC"/>
-  <path d="M1 33.5H859" stroke="#D6D8DC"/>
-  <text class="head" x="20" y="21"><tspan fill="#1E40AF" font-weight="bold">PLATE 02</tspan>  //  LIVE GITHUB TELEMETRY  //  52-WEEK CADENCE</text>
-  <rect x="670" y="7" width="170" height="20" rx="10" fill="#E6F5EF"/>
-  <circle class="moving pulse" cx="683" cy="17" r="4" fill="#059669"/>
-  <circle cx="683" cy="17" r="3.25" fill="#059669"/>
-  <text x="695" y="20.5" fill="#057A55" letter-spacing=".5">SYNCED 2026-12-27 UTC</text>
-  
-  <g transform="translate(20 44)">
-    <rect class="well" width="196" height="50" rx="7"/>
-    <text x="13" y="25" class="value">5,219<tspan dx="5" class="label"></tspan></text>
-    <text x="14" y="41" class="label">CONTRIBUTIONS 52W</text>
+
+  <!-- Outer archival canvas frame -->
+  <rect x="0.5" y="0.5" width="899" height="255" rx="10" fill="#F4F3EE" stroke="#DAD7CE"/>
+  <line x1="1" y1="34.5" x2="899" y2="34.5" stroke="#DAD7CE"/>
+
+  <!-- Top rail -->
+  <text class="mono rail" x="20" y="21"><tspan fill="#A93412" font-weight="700">PLATE 02</tspan>  &#xB7;  LIVE ENGINEERING &amp; CIVIC LEDGER</text>
+  <rect x="698" y="7" width="182" height="20" rx="10" fill="#DFEEEC"/>
+  <circle class="pulse" cx="711" cy="17" r="3.4" fill="#0F766E"/>
+  <circle cx="711" cy="17" r="3" fill="#0F766E"/>
+  <text class="mono" x="722" y="20.5" font-size="9.2" font-weight="700" fill="#0F766E" letter-spacing="0.45">SYNCED 2026-12-27 UTC</text>
+
+  <!-- Panel 1: 52-Week Shipping Cadence -->
+  <rect class="panel" x="20" y="46" width="314" height="194" rx="8"/>
+  <text class="mono p-head" x="34" y="66" fill="#A93412">01  &#xB7;  52-WEEK CADENCE</text>
+  <text class="mono p-meta" x="320" y="66" text-anchor="end">PEAK 1,112/WK</text>
+  <text x="34" y="99"><tspan class="serif kpi">5,257</tspan><tspan class="kpi-unit" dx="7">contributions</tspan></text>
+  <text class="mono sub" x="34" y="117">149 active days  &#xB7;  53d streak  &#xB7;  23 public</text>
+  <line x1="34" y1="138" x2="320" y2="138" stroke="#DAD7CE" stroke-dasharray="2 3"/>
+  <line x1="34" y1="173" x2="320" y2="173" stroke="#DAD7CE" stroke-dasharray="2 3"/>
+  <g>
+    <rect x="34.00" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="39.40" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="44.79" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="50.19" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="55.58" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="60.98" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="66.38" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="71.77" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="77.17" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="82.57" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="87.96" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="93.36" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="98.75" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="104.15" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="109.55" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="114.94" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="120.34" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="125.74" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="131.13" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="136.53" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="141.92" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="147.32" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="152.72" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="158.11" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="163.51" y="202.20" width="3.90" height="5.80" rx="1.2" fill="#9BC8C1"/>
+    <rect x="168.91" y="198.23" width="3.90" height="9.77" rx="1.2" fill="#9BC8C1"/>
+    <rect x="174.30" y="203.36" width="3.90" height="4.64" rx="1.2" fill="#9BC8C1"/>
+    <rect x="179.70" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="185.09" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="190.49" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="195.89" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="201.28" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="206.68" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="212.08" y="205.50" width="3.90" height="2.50" rx="1.2" fill="#E7E5DC"/>
+    <rect x="217.47" y="203.50" width="3.90" height="4.50" rx="1.2" fill="#9BC8C1"/>
+    <rect x="222.87" y="199.51" width="3.90" height="8.49" rx="1.2" fill="#9BC8C1"/>
+    <rect x="228.26" y="198.58" width="3.90" height="9.42" rx="1.2" fill="#9BC8C1"/>
+    <rect x="233.66" y="183.00" width="3.90" height="25.00" rx="1.2" fill="#63ABA2"/>
+    <rect x="239.06" y="183.82" width="3.90" height="24.18" rx="1.2" fill="#63ABA2"/>
+    <rect x="244.45" y="183.33" width="3.90" height="24.67" rx="1.2" fill="#63ABA2"/>
+    <rect x="249.85" y="194.74" width="3.90" height="13.26" rx="1.2" fill="#9BC8C1"/>
+    <rect x="255.25" y="184.66" width="3.90" height="23.34" rx="1.2" fill="#63ABA2"/>
+    <rect x="260.64" y="164.41" width="3.90" height="43.59" rx="1.2" fill="#2C8C83"/>
+    <rect x="266.04" y="176.99" width="3.90" height="31.01" rx="1.2" fill="#2C8C83"/>
+    <rect x="271.43" y="180.16" width="3.90" height="27.84" rx="1.2" fill="#63ABA2"/>
+    <rect x="276.83" y="167.94" width="3.90" height="40.06" rx="1.2" fill="#2C8C83"/>
+    <rect x="282.23" y="163.40" width="3.90" height="44.60" rx="1.2" fill="#2C8C83"/>
+    <rect x="287.62" y="171.82" width="3.90" height="36.18" rx="1.2" fill="#2C8C83"/>
+    <rect x="293.02" y="138.00" width="3.90" height="70.00" rx="1.2" fill="#C8431B"/>
+    <rect x="298.42" y="153.77" width="3.90" height="54.23" rx="1.2" fill="#0F6860"/>
+    <rect x="303.81" y="181.74" width="3.90" height="26.26" rx="1.2" fill="#63ABA2"/>
+    <rect x="309.21" y="180.09" width="3.90" height="27.91" rx="1.2" fill="#63ABA2"/>
+    <rect x="314.60" y="197.89" width="3.90" height="10.11" rx="1.2" fill="#9BC8C1"/>
   </g>
-  <g transform="translate(228 44)">
-    <rect class="well" width="196" height="50" rx="7"/>
-    <text x="13" y="25" class="value">53<tspan dx="5" class="label">DAYS</tspan></text>
-    <text x="14" y="41" class="label">ACTIVE STREAK</text>
+  <line x1="34" y1="208.5" x2="320" y2="208.5" stroke="#B8B4A8"/>
+  <circle cx="294.97" cy="134" r="2.2" fill="#C8431B"/>
+  <text class="mono p-meta" x="34" y="229">DEC 2025</text>
+  <text class="mono p-meta" x="177" y="229" text-anchor="middle">ROLLING 52W</text>
+  <text class="mono p-meta" x="320" y="229" text-anchor="end">DEC 2026</text>
+
+  <!-- Panel 2: Toronto Civic Atlas Open-Data Ledger -->
+  <rect class="panel" x="348" y="46" width="274" height="194" rx="8"/>
+  <text class="mono p-head" x="362" y="66" fill="#0F766E">02  &#xB7;  TORONTO CIVIC ATLAS</text>
+  <text class="mono p-meta" x="608" y="66" text-anchor="end">LIVE CKAN</text>
+  <text x="362" y="99"><tspan class="serif kpi">11.7M+</tspan><tspan class="kpi-unit" dx="7">audited rows</tspan></text>
+  <line x1="362" y1="114" x2="608" y2="114" stroke="#DAD7CE"/>
+
+  <text class="ledger-label" x="362" y="133">CKAN Packages</text>
+  <text class="mono ledger-val" x="608" y="133" text-anchor="end">557</text>
+  <line x1="362" y1="142" x2="608" y2="142" stroke="#DAD7CE" stroke-dasharray="1 3"/>
+
+  <text class="ledger-label" x="362" y="157">Active STRs (Live)</text>
+  <text class="mono ledger-val" x="608" y="157" text-anchor="end">8,454</text>
+  <line x1="362" y1="166" x2="608" y2="166" stroke="#DAD7CE" stroke-dasharray="1 3"/>
+
+  <text class="ledger-label" x="362" y="181">Published Civic Studies</text>
+  <text class="mono ledger-val" x="608" y="181" text-anchor="end">5</text>
+  <line x1="362" y1="190" x2="608" y2="190" stroke="#DAD7CE" stroke-dasharray="1 3"/>
+
+  <text class="ledger-label" x="362" y="205">Audited Datasets</text>
+  <text class="mono ledger-val" x="608" y="205" text-anchor="end">20</text>
+
+  <text class="mono p-meta" x="362" y="229">REFRESHED 2026-12-27  &#xB7;  TOTHEDATA.ORG/ATLAS</text>
+
+  <!-- Panel 3: Core Code Mix -->
+  <rect class="panel" x="636" y="46" width="244" height="194" rx="8"/>
+  <text class="mono p-head" x="650" y="66" fill="#A93412">03  &#xB7;  CORE CODE MIX</text>
+  <text class="mono p-meta" x="650" y="83">PUBLIC + FLAGSHIP  &#xB7;  EXCL. IPYNB/HTML</text>
+  <g clip-path="url(#lang-bar-clip)">
+    <rect x="650" y="95" width="216" height="10" fill="#ECEAE2"/>
+      <rect x="650.00" y="95" width="89.08" height="10" fill="#C8431B"/>
+      <rect x="739.08" y="95" width="64.65" height="10" fill="#0F766E"/>
+      <rect x="803.73" y="95" width="36.11" height="10" fill="#9A5507"/>
+      <rect x="839.84" y="95" width="19.03" height="10" fill="#334155"/>
+      <rect x="858.86" y="95" width="7.14" height="10" fill="#64748B"/>
+    <rect class="sheen" x="600" y="95" width="46" height="10" fill="url(#sheen-grad)"/>
   </g>
-  <g transform="translate(436 44)">
-    <rect class="well" width="196" height="50" rx="7"/>
-    <text x="13" y="25" class="value">22<tspan dx="5" class="label"></tspan></text>
-    <text x="14" y="41" class="label">REPOSITORIES · 22 PUBLIC</text>
+  <g>
+    <rect x="650" y="121.5" width="8" height="8" rx="2" fill="#C8431B"/>
+    <text class="lang-name" x="664" y="129">Python</text>
+    <text class="mono lang-val" x="866" y="129" text-anchor="end">41.2%</text>
+    <rect x="650" y="141.5" width="8" height="8" rx="2" fill="#0F766E"/>
+    <text class="lang-name" x="664" y="149">Astro</text>
+    <text class="mono lang-val" x="866" y="149" text-anchor="end">29.9%</text>
+    <rect x="650" y="161.5" width="8" height="8" rx="2" fill="#9A5507"/>
+    <text class="lang-name" x="664" y="169">TypeScript</text>
+    <text class="mono lang-val" x="866" y="169" text-anchor="end">16.7%</text>
+    <rect x="650" y="181.5" width="8" height="8" rx="2" fill="#334155"/>
+    <text class="lang-name" x="664" y="189">JavaScript</text>
+    <text class="mono lang-val" x="866" y="189" text-anchor="end">8.8%</text>
+    <rect x="650" y="201.5" width="8" height="8" rx="2" fill="#64748B"/>
+    <text class="lang-name" x="664" y="209">MDX</text>
+    <text class="mono lang-val" x="866" y="209" text-anchor="end">3.3%</text>
   </g>
-  <g transform="translate(644 44)">
-    <rect class="well" width="196" height="50" rx="7"/>
-    <text x="13" y="25" class="value">150<tspan dx="5" class="label">DAYS</tspan></text>
-    <text x="14" y="41" class="label">ACTIVE CODING DAYS</text>
-  </g>
-  
-  <rect class="well" x="20" y="104" width="528" height="110" rx="7"/>
-  <text class="label" x="34" y="124">WEEKLY CONTRIBUTIONS</text>
-  <rect x="406" y="111" width="128" height="18" rx="5" fill="#E8EEFC"/>
-  <text x="470" y="123.5" text-anchor="middle" fill="#1E40AF" font-weight="bold">PEAK: 1,112 / WK</text>
-  <path d="M34 141H534M34 160H534M34 180H534M34 199H534M34 138V199M159 138V199M284 138V199M409 138V199M534 138V199" fill="none" stroke="#D6D8DC" stroke-dasharray="2 3"/>
-  <path d="M34 198.739 C37.205 198.739 40.410 199.000 43.615 199.000 C46.821 199.000 50.026 198.948 53.231 198.948 C56.436 198.948 59.641 199.000 62.846 199.000 C66.051 199.000 69.256 198.896 72.462 198.896 C75.667 198.896 78.872 199.000 82.077 199.000 C85.282 199.000 88.487 199.000 91.692 199.000 C94.897 199.000 98.103 199.000 101.308 199.000 C104.513 199.000 107.718 198.948 110.923 198.948 C114.128 198.948 117.333 199.000 120.538 199.000 C123.744 199.000 126.949 198.939 130.154 198.896 C133.359 198.852 136.564 198.739 139.769 198.739 C142.974 198.739 146.179 199.000 149.385 199.000 C152.590 199.000 155.795 199.000 159.000 199.000 C162.205 199.000 165.410 199.000 168.615 199.000 C171.821 199.000 175.026 199.000 178.231 199.000 C181.436 199.000 184.641 199.000 187.846 199.000 C191.051 199.000 194.256 198.878 197.462 198.844 C200.667 198.809 203.872 198.791 207.077 198.791 C210.282 198.791 213.487 199.000 216.692 199.000 C219.897 199.000 223.103 199.000 226.308 199.000 C229.513 199.000 232.718 199.000 235.923 199.000 C239.128 199.000 242.333 198.957 245.538 198.896 C248.744 198.835 251.949 198.722 255.154 198.635 C258.359 198.548 261.564 198.548 264.769 198.374 C267.974 198.200 271.179 197.383 274.385 197.383 C277.590 197.383 280.795 198.409 284.000 198.583 C287.205 198.757 290.410 198.844 293.615 198.844 C296.821 198.844 300.026 198.844 303.231 198.844 C306.436 198.844 309.641 198.791 312.846 198.791 C316.051 198.791 319.256 199.000 322.462 199.000 C325.667 199.000 328.872 198.948 332.077 198.948 C335.282 198.948 338.487 199.000 341.692 199.000 C344.897 199.000 348.103 199.000 351.308 199.000 C354.513 199.000 357.718 198.844 360.923 198.635 C364.128 198.426 367.333 197.922 370.538 197.748 C373.744 197.574 376.949 197.661 380.154 197.487 C383.359 197.314 386.564 192.167 389.769 191.124 C392.974 190.081 396.179 189.559 399.385 189.559 C402.590 189.559 405.795 189.803 409.000 190.290 C412.205 190.776 415.410 196.183 418.615 196.183 C421.821 196.183 425.026 194.497 428.231 191.124 C431.436 187.751 434.641 174.486 437.846 174.486 C441.051 174.486 444.256 184.239 447.462 185.804 C450.667 187.369 453.872 188.151 457.077 188.151 C460.282 188.151 463.487 180.432 466.692 177.980 C469.897 175.529 473.103 173.442 476.308 173.442 C479.513 173.442 482.718 181.527 485.923 181.527 C489.128 181.527 492.333 141.000 495.538 141.000 C498.744 141.000 501.949 154.500 505.154 162.541 C508.359 170.582 511.564 189.246 514.769 189.246 C517.974 189.246 521.179 188.464 524.385 188.464 C527.590 188.464 530.795 198.896 534.000 198.896 L534 199 H34 Z" fill="url(#area)"/>
-  <path d="M34 198.739 C37.205 198.739 40.410 199.000 43.615 199.000 C46.821 199.000 50.026 198.948 53.231 198.948 C56.436 198.948 59.641 199.000 62.846 199.000 C66.051 199.000 69.256 198.896 72.462 198.896 C75.667 198.896 78.872 199.000 82.077 199.000 C85.282 199.000 88.487 199.000 91.692 199.000 C94.897 199.000 98.103 199.000 101.308 199.000 C104.513 199.000 107.718 198.948 110.923 198.948 C114.128 198.948 117.333 199.000 120.538 199.000 C123.744 199.000 126.949 198.939 130.154 198.896 C133.359 198.852 136.564 198.739 139.769 198.739 C142.974 198.739 146.179 199.000 149.385 199.000 C152.590 199.000 155.795 199.000 159.000 199.000 C162.205 199.000 165.410 199.000 168.615 199.000 C171.821 199.000 175.026 199.000 178.231 199.000 C181.436 199.000 184.641 199.000 187.846 199.000 C191.051 199.000 194.256 198.878 197.462 198.844 C200.667 198.809 203.872 198.791 207.077 198.791 C210.282 198.791 213.487 199.000 216.692 199.000 C219.897 199.000 223.103 199.000 226.308 199.000 C229.513 199.000 232.718 199.000 235.923 199.000 C239.128 199.000 242.333 198.957 245.538 198.896 C248.744 198.835 251.949 198.722 255.154 198.635 C258.359 198.548 261.564 198.548 264.769 198.374 C267.974 198.200 271.179 197.383 274.385 197.383 C277.590 197.383 280.795 198.409 284.000 198.583 C287.205 198.757 290.410 198.844 293.615 198.844 C296.821 198.844 300.026 198.844 303.231 198.844 C306.436 198.844 309.641 198.791 312.846 198.791 C316.051 198.791 319.256 199.000 322.462 199.000 C325.667 199.000 328.872 198.948 332.077 198.948 C335.282 198.948 338.487 199.000 341.692 199.000 C344.897 199.000 348.103 199.000 351.308 199.000 C354.513 199.000 357.718 198.844 360.923 198.635 C364.128 198.426 367.333 197.922 370.538 197.748 C373.744 197.574 376.949 197.661 380.154 197.487 C383.359 197.314 386.564 192.167 389.769 191.124 C392.974 190.081 396.179 189.559 399.385 189.559 C402.590 189.559 405.795 189.803 409.000 190.290 C412.205 190.776 415.410 196.183 418.615 196.183 C421.821 196.183 425.026 194.497 428.231 191.124 C431.436 187.751 434.641 174.486 437.846 174.486 C441.051 174.486 444.256 184.239 447.462 185.804 C450.667 187.369 453.872 188.151 457.077 188.151 C460.282 188.151 463.487 180.432 466.692 177.980 C469.897 175.529 473.103 173.442 476.308 173.442 C479.513 173.442 482.718 181.527 485.923 181.527 C489.128 181.527 492.333 141.000 495.538 141.000 C498.744 141.000 501.949 154.500 505.154 162.541 C508.359 170.582 511.564 189.246 514.769 189.246 C517.974 189.246 521.179 188.464 524.385 188.464 C527.590 188.464 530.795 198.896 534.000 198.896" fill="none" stroke="#1E40AF" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="495.538" cy="141.0" r="3.5" fill="#1E40AF" stroke="#FDFDFB" stroke-width="1.5"/>
-  <g clip-path="url(#plot)">
-  <g class="moving">
-    <animateMotion dur="14s" repeatCount="indefinite" calcMode="paced" path="M34 198.739 C37.205 198.739 40.410 199.000 43.615 199.000 C46.821 199.000 50.026 198.948 53.231 198.948 C56.436 198.948 59.641 199.000 62.846 199.000 C66.051 199.000 69.256 198.896 72.462 198.896 C75.667 198.896 78.872 199.000 82.077 199.000 C85.282 199.000 88.487 199.000 91.692 199.000 C94.897 199.000 98.103 199.000 101.308 199.000 C104.513 199.000 107.718 198.948 110.923 198.948 C114.128 198.948 117.333 199.000 120.538 199.000 C123.744 199.000 126.949 198.939 130.154 198.896 C133.359 198.852 136.564 198.739 139.769 198.739 C142.974 198.739 146.179 199.000 149.385 199.000 C152.590 199.000 155.795 199.000 159.000 199.000 C162.205 199.000 165.410 199.000 168.615 199.000 C171.821 199.000 175.026 199.000 178.231 199.000 C181.436 199.000 184.641 199.000 187.846 199.000 C191.051 199.000 194.256 198.878 197.462 198.844 C200.667 198.809 203.872 198.791 207.077 198.791 C210.282 198.791 213.487 199.000 216.692 199.000 C219.897 199.000 223.103 199.000 226.308 199.000 C229.513 199.000 232.718 199.000 235.923 199.000 C239.128 199.000 242.333 198.957 245.538 198.896 C248.744 198.835 251.949 198.722 255.154 198.635 C258.359 198.548 261.564 198.548 264.769 198.374 C267.974 198.200 271.179 197.383 274.385 197.383 C277.590 197.383 280.795 198.409 284.000 198.583 C287.205 198.757 290.410 198.844 293.615 198.844 C296.821 198.844 300.026 198.844 303.231 198.844 C306.436 198.844 309.641 198.791 312.846 198.791 C316.051 198.791 319.256 199.000 322.462 199.000 C325.667 199.000 328.872 198.948 332.077 198.948 C335.282 198.948 338.487 199.000 341.692 199.000 C344.897 199.000 348.103 199.000 351.308 199.000 C354.513 199.000 357.718 198.844 360.923 198.635 C364.128 198.426 367.333 197.922 370.538 197.748 C373.744 197.574 376.949 197.661 380.154 197.487 C383.359 197.314 386.564 192.167 389.769 191.124 C392.974 190.081 396.179 189.559 399.385 189.559 C402.590 189.559 405.795 189.803 409.000 190.290 C412.205 190.776 415.410 196.183 418.615 196.183 C421.821 196.183 425.026 194.497 428.231 191.124 C431.436 187.751 434.641 174.486 437.846 174.486 C441.051 174.486 444.256 184.239 447.462 185.804 C450.667 187.369 453.872 188.151 457.077 188.151 C460.282 188.151 463.487 180.432 466.692 177.980 C469.897 175.529 473.103 173.442 476.308 173.442 C479.513 173.442 482.718 181.527 485.923 181.527 C489.128 181.527 492.333 141.000 495.538 141.000 C498.744 141.000 501.949 154.500 505.154 162.541 C508.359 170.582 511.564 189.246 514.769 189.246 C517.974 189.246 521.179 188.464 524.385 188.464 C527.590 188.464 530.795 198.896 534.000 198.896"/>
-    <circle r="10" fill="url(#glow)"/>
-    <circle r="3" fill="#FDFDFB" stroke="#1E40AF" stroke-width="1.8"/>
-  </g>
-  </g>
-  
-  <rect class="well" x="562" y="104" width="278" height="110" rx="7"/>
-  <text class="label" x="576" y="124">LANGUAGE MIX <tspan fill="#555B66" font-weight="normal">(OWNED, NON-FORK)</tspan></text>
-  <g clip-path="url(#bar)">
-    <rect x="576" y="133" width="250" height="9" fill="#ECECE7"/>
-    <rect x="576.000" y="133" width="161.365" height="9" fill="#1E40AF"/><rect x="737.365" y="133" width="31.411" height="9" fill="#057A55"/><rect x="768.775" y="133" width="25.017" height="9" fill="#D98A2B"/><rect x="793.792" y="133" width="12.565" height="9" fill="#7C3AED"/><rect x="806.357" y="133" width="8.732" height="9" fill="#555B66"/><rect x="815.088" y="133" width="10.912" height="9" fill="#94A3B8"/><rect class="moving sheen" x="526" y="133" width="48" height="9" fill="url(#shine)"/>
-  </g>
-  <rect x="576" y="154" width="7" height="7" rx="2" fill="#1E40AF"/>
-  <text class="name" x="588" y="161" textLength="90" lengthAdjust="spacingAndGlyphs">Jupyter Notebook</text>
-  <text x="710" y="161" text-anchor="end">64.5%</text>
-  <rect x="576" y="172" width="7" height="7" rx="2" fill="#057A55"/>
-  <text class="name" x="588" y="179">Astro</text>
-  <text x="710" y="179" text-anchor="end">12.6%</text>
-  <rect x="576" y="190" width="7" height="7" rx="2" fill="#D98A2B"/>
-  <text class="name" x="588" y="197">HTML</text>
-  <text x="710" y="197" text-anchor="end">10.0%</text>
-  <rect x="724" y="154" width="7" height="7" rx="2" fill="#7C3AED"/>
-  <text class="name" x="736" y="161" textLength="58" lengthAdjust="spacingAndGlyphs">TypeScript</text>
-  <text x="826" y="161" text-anchor="end">5.0%</text>
-  <rect x="724" y="172" width="7" height="7" rx="2" fill="#555B66"/>
-  <text class="name" x="736" y="179" textLength="58" lengthAdjust="spacingAndGlyphs">JavaScript</text>
-  <text x="826" y="179" text-anchor="end">3.5%</text>
-  <rect x="724" y="190" width="7" height="7" rx="2" fill="#94A3B8"/>
-  <text class="name" x="736" y="197">Other</text>
-  <text x="826" y="197" text-anchor="end">4.4%</text>
+  <text class="mono p-meta" x="650" y="229">INCL. CKAN-MCP, FREIGHT-FLOW, BAB</text>
 </svg>

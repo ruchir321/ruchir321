@@ -1,40 +1,103 @@
-name: Update GitHub Profile Telemetry
+name: Update GitHub Profile
 
 on:
   schedule:
     - cron: "0 6 * * *"
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "assets/**"
   workflow_dispatch:
+    inputs:
+      sync_cache_to_main:
+        description: "Force-commit refreshed data/telemetry_cache.json to main even if README.md is unchanged"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
 
+concurrency:
+  group: update-github-profile
+  cancel-in-progress: false
+
 jobs:
-  update-telemetry:
+  update-profile:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      - name: Fetch live GitHub stats and regenerate telemetry SVGs
+      - name: Fetch live telemetry and render profile plates
         env:
-          GITHUB_TOKEN: ${{ secrets.PROFILE_STATS_TOKEN || github.token }}
+          GH_STATS_TOKEN: ${{ secrets.PROFILE_STATS_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           GITHUB_USERNAME: ruchir321
         run: |
-          python3 scripts/generate_telemetry.py --fetch
+          python3 scripts/generate_profile.py --fetch
 
-      - name: Commit and push updated telemetry plates
+      - name: Publish dual-theme SVGs to single-commit orphan assets branch
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/telemetry-light.svg assets/telemetry-dark.svg
-          if git diff --cached --quiet; then
-            echo "No telemetry changes to commit."
+          set -euo pipefail
+          STAGE_DIR="$(mktemp -d)"
+          cp assets/header-light.svg assets/header-dark.svg assets/telemetry-light.svg assets/telemetry-dark.svg "$STAGE_DIR/"
+
+          CURRENT_ASSETS_TREE=""
+          if git ls-remote --exit-code --heads origin assets >/dev/null 2>&1; then
+            git fetch --depth=1 origin assets:refs/remotes/origin/assets
+            CURRENT_ASSETS_TREE="$(git rev-parse origin/assets^{tree})"
+          fi
+
+          WORKTREE_DIR="$(mktemp -d)"
+          git worktree add --detach "$WORKTREE_DIR"
+          (
+            cd "$WORKTREE_DIR"
+            git checkout --orphan assets
+            git rm -rf . >/dev/null 2>&1 || true
+            cp "$STAGE_DIR"/*.svg .
+            git add header-light.svg header-dark.svg telemetry-light.svg telemetry-dark.svg
+            NEW_ASSETS_TREE="$(git write-tree)"
+            if [ -n "$CURRENT_ASSETS_TREE" ] && [ "$NEW_ASSETS_TREE" = "$CURRENT_ASSETS_TREE" ]; then
+              echo "No SVG changes for orphan assets branch."
+            else
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git commit -m "chore(assets): refresh dual-theme Spatial Civic Atlas SVGs"
+              git push --force origin assets
+            fi
+          )
+          git worktree remove --force "$WORKTREE_DIR"
+          rm -rf "$STAGE_DIR" "$WORKTREE_DIR"
+
+      - name: Commit README and cache to main only when changed
+        env:
+          SYNC_CACHE: ${{ inputs.sync_cache_to_main || 'false' }}
+        run: |
+          set -euo pipefail
+          # Keep daily SVG refreshes strictly on the orphan assets branch, never polluting main.
+          git checkout -- assets/
+
+          if git diff --quiet -- README.md && [ "$SYNC_CACHE" != "true" ]; then
+            git checkout -- data/telemetry_cache.json
+            echo "No live-feed changes for main; skipping main commit."
             exit 0
           fi
-          git commit -m "chore: refresh live telemetry plates"
-          git push
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md data/telemetry_cache.json
+          if git diff --cached --quiet; then
+            echo "No staged changes for main."
+            exit 0
+          fi
+          git commit -m "chore: refresh live writing and shipping feed"
+          git push origin main

@@ -1,78 +1,77 @@
 <p align="center">
-  <a href="https://ruchir321.github.io">
-    <img alt="Ruchir Attri: Applied ML and AI Systems Engineer" src="./assets/hero-dark.svg" width="860" />
+  <a href="https://tothedata.org">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ruchir321/ruchir321/assets/header-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ruchir321/ruchir321/assets/header-light.svg" />
+      <img alt="Ruchir Attri: Data Science, BI, Risk Analytics and Applied AI in Toronto, ON" src="https://raw.githubusercontent.com/ruchir321/ruchir321/assets/header-light.svg" width="900" />
+    </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://ruchir321.github.io"><strong>Portfolio</strong></a>
-  &nbsp;&middot;&nbsp;
-  <a href="https://ruchir321.github.io/projects/"><strong>Interactive Labs</strong></a>
-  &nbsp;&middot;&nbsp;
-  <a href="https://ruchir321.github.io/writing/"><strong>Writing</strong></a>
-  &nbsp;&middot;&nbsp;
-  <a href="https://ruchir321.github.io/assets/pdf/Resume_Ruchir_Attri.pdf"><strong>Resume PDF</strong></a>
-  &nbsp;&middot;&nbsp;
-  <a href="https://www.linkedin.com/in/ruchirattri/"><strong>LinkedIn</strong></a>
-  &nbsp;&middot;&nbsp;
-  <a href="mailto:ruchir.attri99@gmail.com"><strong>Email</strong></a>
+  <samp>
+    <a href="https://tothedata.org">tothedata.org</a> &middot;
+    <a href="https://tothedata.org/atlas/">Toronto Atlas</a> &middot;
+    <a href="https://tothedata.org/assets/pdf/Resume_Ruchir_Attri.pdf">Resume PDF</a> &middot;
+    <a href="https://tothedata.org/writing/">Writing</a> &middot;
+    <a href="https://www.linkedin.com/in/ruchirattri/">LinkedIn</a> &middot;
+    <a href="https://www.instagram.com/to.the.data/">@to.the.data</a> &middot;
+    <a href="mailto:ruchir.attri99@gmail.com">Email</a>
+  </samp>
 </p>
 
----
+Turning complex operational, financial, and civic data into auditable dashboards, risk models, forecasts, and governed AI tools in Toronto.
 
-### Live telemetry
-
-<p align="center">
-  <img alt="Live GitHub telemetry and 52-week contribution cadence" src="./assets/telemetry-dark.svg" width="860" />
-</p>
-
----
-
-### Engineering pillars
+- **CIBC**, Data Scientist (Toronto, ON): built a 250+ variable SAS and SQL dataset across 14M client records (10+ CIW tables), SHAP-explainable credit acquisition and retention classifiers, and a live Tableau BI dashboard wired to monthly modeling tables.
+- **Accenture**, Machine Learning Engineer (Bengaluru, India): raised sensitive-data detection recall by +60% across 10+ enterprise sources using spaCy and BERT, cut ~$3K/mo in AWS spend, and lifted 8-person team delivery velocity by 50%.
+- **TOtheData** &amp; Education: founder of [TOtheData](https://tothedata.org/atlas/) (Toronto Open Data Awards 2025 Honorable Mention for Innovation) and Master of Business Analytics graduate from UBC Sauder School of Business (GPA 3.8 / 4.0).
 
 <p align="center">
-  <a href="https://ruchir321.github.io/projects/">
-    <img alt="Three engineering pillars: Civic and MCP Tooling, Quant and Supply Chain, Applied ML and Agents" src="./assets/systems-dark.svg" width="860" />
+  <a href="https://tothedata.org/atlas/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ruchir321/ruchir321/assets/telemetry-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ruchir321/ruchir321/assets/telemetry-light.svg" />
+      <img alt="Live 52-week GitHub cadence, Toronto Civic Atlas CKAN open-data ledger, and core code mix" src="https://raw.githubusercontent.com/ruchir321/ruchir321/assets/telemetry-light.svg" width="900" />
+    </picture>
   </a>
 </p>
 
----
+### Flagship Systems
 
-### Selected builds
-
-| Project | Live lab | Architecture and focus | Measured outcome |
+| System | Live | Focus | Verified outcome |
 | :--- | :--- | :--- | :--- |
-| [**ckan-mcp-server**](https://github.com/ruchir321/ckan-mcp-server) | [Explore](https://ruchir321.github.io/projects/ckan-mcp-server/) | Read-only Python FastMCP server for CKAN open-data portals with SSRF-safe crawling and pure-Python BM25 grounding | Toronto Open Data Awards Honorable Mention; 8 default async tools, 78 offline tests |
-| [**world-bicycle-day**](https://github.com/ruchir321/world-bicycle-day) | [Explore](https://ruchir321.github.io/world-bicycle-day/) | Zero-build ES6 cycling dashboard uniting Toronto Police theft records, municipal bike parking, and live Bike Share GBFS feeds | 39,969 theft records and 17,137 parking assets mapped across 25 wards; 10.14M trip 2028 forecast |
-| [**freight-flow**](https://github.com/ruchir321/freight-flow) | [Explore](https://ruchir321.github.io/freight-flow/) | Canadian container throughput and marine trade dashboard built on Statistics Canada Table 23-10-0269-01 | 7+ years of port volume decomposed with Holt-Winters and StatsModels time-series models |
-| [**Betting-Against-Beta**](https://github.com/ruchir321/Betting-Against-Beta) | [Explore](https://ruchir321.github.io/projects/betting-against-beta/) | Empirical equity factor replication on CRSP and Fama-French monthly returns | 93 years (1930 to 2023) of portfolio construction, beta sorting, and factor alpha tests |
-| [**BAMS-508**](https://github.com/ruchir321/BAMS-508) | [Explore](https://ruchir321.github.io/projects/kidney-paired-donation/) | Bipartite mixed-integer linear programming simulator for Kidney Paired Donation matching | 605-trial SciPy optimization study comparing cycle-length constraints and match rates |
-| [**image-colorization-lab**](https://github.com/ruchir321/image-colorization-lab) | [Explore](https://ruchir321.github.io/projects/image-colorization-gan/) | Clean-room TensorFlow CIE LAB Pix2Pix (MobileNetV2) and Baseline CNN pipeline with TF.js browser export | 26.87 dB PSNR and 0.0107 MSE at ~61 ms inference; published in IRJET (Vol. 8, Issue 10) |
+| [**ckan-mcp-server**](https://github.com/ruchir321/ckan-mcp-server) | [Case study](https://tothedata.org/projects/ckan-mcp-server/) | Read-only async FastMCP server for CKAN portals with SSRF-safe crawling and pure-Python BM25 | Toronto Open Data Awards 2025 Honorable Mention; 8 default async tools, 62% to 63% metadata reduction |
+| [**tothedata-open-data-lab**](https://github.com/ruchir321/tothedata-open-data-lab) | [Atlas](https://tothedata.org/atlas/) | Reproducible City of Toronto CKAN pipelines and 5 audited civic studies | 557 CKAN packages catalogued, 11.7M+ rows audited, live STR registry sync |
+| [**freight-flow**](https://github.com/ruchir321/freight-flow) | [Case study](https://tothedata.org/projects/freight-flow/) &middot; [Demo](https://ruchir321.github.io/freight-flow/) | Live monthly Statistics Canada WDS marine container throughput pipeline and forecasting lab | 9+ years (2017 to 2026), +13.95% YoY 2026 YTD volume, 4.73% 6-month MAPE |
+| [**HR-Analytics-Canada-Retail**](https://github.com/ruchir321/HR-Analytics-Canada-Retail) | [Case study](https://tothedata.org/projects/hr-analytics-canada-retail/) | Retail workforce turnover, seasonality, and EBITDA analytics across Canadian stores | 591 stores (13,002 store-months), 7.47% August peak turnover, r = 0.016 turnover-EBITDA |
+| [**world-bicycle-day**](https://github.com/ruchir321/world-bicycle-day) | [Case study](https://tothedata.org/projects/world-bicycle-day/) &middot; [Demo](https://ruchir321.github.io/world-bicycle-day/) | Geospatial cycling safety atlas uniting Toronto Police theft logs, municipal racks, and Bike Share GBFS | 39,969 theft records and 17,137 parking assets across 25 wards; 10.14M trip 2028 forecast |
+| [**Betting-Against-Beta**](https://github.com/ruchir321/Betting-Against-Beta) | [Case study](https://tothedata.org/projects/betting-against-beta/) | 96-year CRSP and Fama-French equity factor replication plus live monthly AQR/French monitor | 1930 to 2026 (+8.51%/yr US CAPM alpha, 0.70 Sharpe; +2.32% US / +19.98% CA 34-month live tracker) |
 
----
+### Latest Writing &amp; Shipping
 
-### Background
-
-- **CIBC**, Data Scientist (Toronto, ON): Joined 14 million client records across 10+ Customer Information Warehouse tables into a 250+ feature dataset and built SHAP-explainable credit acquisition and retention classifiers.
-- **Accenture**, Machine Learning Engineer (Bengaluru, India): Lifted sensitive-data detection accuracy by 60% with spaCy and BERT models, saved an estimated $3,000 per month in AWS spend, and raised 8-person team velocity by 50%.
-- **UBC Sauder School of Business**, Master of Business Analytics (GPA 3.8 / 4.0) and **University of Mumbai**, BTech in Electronics and Telecommunication Engineering (8.45 / 10).
+<!-- live-feed:start -->
+| Date | Track | Entry |
+| :--- | :--- | :--- |
+| `2026-12-27` | Code | [`tothedata-open-data-lab`](https://github.com/ruchir321/tothedata-open-data-lab/commit/d40c979): chore(data): refresh Toronto CKAN lab data (557 packages, 8454 active... |
+| `2026-12-27` | Code | [`ruchir321.github.io`](https://github.com/ruchir321/ruchir321.github.io/commit/32d34b3): ci(deploy): harden Cloudflare bundle checks, strict-ssl, dry-run parity... |
+| `2026-12-27` | Code | [`ckan-mcp-server`](https://github.com/ruchir321/ckan-mcp-server/commit/7e151f3): Merged PR #7: pr6 local hybrid rerank |
+| `2026-12-24` | Writing | [Deleting 46% of an AI-Written Codebase (and 62% of Its Tests) in 3 Days](https://tothedata.org/writing/deleting-46-percent-ai-codebase/) |
+| `2026-12-12` | Project | [Toronto Transit Delay Audit](https://tothedata.org/projects/civic-heartbeat-ttc/) |
+| `2026-12-10` | Writing | [Why More AI Coding Agents Do Not Automatically Move Faster: Lessons From a 46-Hour Build Week](https://tothedata.org/writing/multi-agent-build-week-4-lanes/) |
+<!-- live-feed:end -->
 
 <details>
-<summary><strong>Stack and more public repositories</strong></summary>
+<summary><strong>More public work &amp; profile pipeline</strong></summary>
 
 <br />
 
-**Core stack**
-- **AI and Agentic Systems:** Multi-agent orchestration, RAG, MCP (FastMCP), LangChain, LangSmith, Langfuse, Hugging Face, Ollama
-- **ML and NLP:** PyTorch, TensorFlow, Scikit-learn, spaCy, BERT, SHAP, StatsModels, SciPy MILP
-- **Data and Languages:** Python (FastAPI, Pydantic, Pandas, NumPy), SQL, TypeScript, JavaScript, Astro, Java
-- **Cloud and Production:** AWS (EC2, S3, Redshift), Azure (CosmosDB, VM), Docker, CI/CD, Git, BigQuery, Databricks
+- [**ruchir321.github.io**](https://github.com/ruchir321/ruchir321.github.io): source for [tothedata.org](https://tothedata.org) (Astro 7, Spatial Civic Atlas design system, 14 case studies, 12 browser labs).
+- [**Toronto Transit Delay Audit**](https://tothedata.org/projects/civic-heartbeat-ttc/): 189,335 TTC delay records over 22 months with deterministic Web Audio sonification.
+- [**BAMS-508**](https://github.com/ruchir321/BAMS-508): Kidney Paired Donation bipartite MILP optimizer across 605 trials ([case study](https://tothedata.org/projects/kidney-paired-donation/)).
+- [**BAIT-508-text-analytics**](https://github.com/ruchir321/BAIT-508-text-analytics): 27-year financial panel across 387 SIC 59 firms and SEC 10-K NLP ([case study](https://tothedata.org/projects/sec-10k-text-analytics/)).
+- [**bama-517-capstone**](https://github.com/ruchir321/bama-517-capstone): SocialBuzz marketing analytics over 24,573 reactions and 400-creator RFM cohorts ([case study](https://tothedata.org/projects/socialbuzz-marketing-capstone/)).
+- [**image-colorization-lab**](https://github.com/ruchir321/image-colorization-lab): CIE LAB Pix2Pix (MobileNetV2) GAN at 26.87 dB PSNR and 0.0107 MSE, published in IRJET Vol. 8 Issue 10 ([case study](https://tothedata.org/projects/image-colorization-gan/)).
 
-**More public work**
-- [ruchir321.github.io](https://github.com/ruchir321/ruchir321.github.io): Tactile editorial portfolio and 12 interactive browser ML labs built with Astro
-- [BAIT-508-text-analytics](https://github.com/ruchir321/BAIT-508-text-analytics): SIC 59 retail financial panel (1994 to 2020) and SEC 10-K Item 1 NLP with TF-IDF and Word2Vec
-- [HR-Analytics-Canada-Retail](https://github.com/ruchir321/HR-Analytics-Canada-Retail): Store and workforce analytics across 591 stores (13,002 store-months) and 8,798 employee records
-- [bama-517-capstone](https://github.com/ruchir321/bama-517-capstone): Marketing analytics over 24,573 reactions, 400-creator RFM scoring, and k=8 clustering
-- [GPT From Scratch (Hugging Face)](https://ruchir321.github.io/projects/gpt-from-scratch/): 33.81M-parameter causal Transformer trained from scratch in PyTorch (`ruchir99/transformer-101`)
+<sub>Auto-updated daily via GitHub Actions: <code>scripts/generate_profile.py</code> renders dual-theme Spatial Civic Atlas SVGs to a single-commit orphan <code>assets</code> branch (direct <code>raw.githubusercontent.com</code> delivery, zero daily commits on <code>main</code>) and refreshes the live ledger only when writing or flagship repos change. Civic inquiries: <a href="mailto:contact@tothedata.org">contact@tothedata.org</a>.</sub>
 
 </details>

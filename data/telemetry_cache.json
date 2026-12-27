@@ -1,0 +1,172 @@
+{
+  "civic_atlas": {
+    "active_strs": 8454,
+    "audited_datasets": 20,
+    "audited_rows": 11747206,
+    "ckan_packages": 557,
+    "published_studies": 5,
+    "refreshed_date": "2026-12-27"
+  },
+  "github": {
+    "active_days": 149,
+    "active_streak": 53,
+    "languages": [
+      {
+        "name": "Python",
+        "share": 41.2
+      },
+      {
+        "name": "Astro",
+        "share": 29.9
+      },
+      {
+        "name": "TypeScript",
+        "share": 16.7
+      },
+      {
+        "name": "JavaScript",
+        "share": 8.8
+      },
+      {
+        "name": "MDX",
+        "share": 3.3
+      }
+    ],
+    "peak_week": 1112,
+    "public_repos": 23,
+    "recent_commits": [
+      {
+        "date": "2026-12-27",
+        "repo": "tothedata-open-data-lab",
+        "title": "chore(data): refresh Toronto CKAN lab data (557 packages, 8454 active STRs)",
+        "url": "https://github.com/ruchir321/tothedata-open-data-lab/commit/d40c979"
+      },
+      {
+        "date": "2026-12-27",
+        "repo": "ruchir321.github.io",
+        "title": "ci(deploy): harden Cloudflare bundle checks, strict-ssl, dry-run parity...",
+        "url": "https://github.com/ruchir321/ruchir321.github.io/commit/32d34b3"
+      },
+      {
+        "date": "2026-12-27",
+        "repo": "ckan-mcp-server",
+        "title": "Merged PR #7: pr6 local hybrid rerank",
+        "url": "https://github.com/ruchir321/ckan-mcp-server/commit/7e151f3"
+      },
+      {
+        "date": "2026-12-14",
+        "repo": "freight-flow",
+        "title": "Live-wire StatCan WDS freight pipeline, dynamic dark-mode dashboard, and...",
+        "url": "https://github.com/ruchir321/freight-flow/commit/389f54f"
+      },
+      {
+        "date": "2026-12-14",
+        "repo": "Betting-Against-Beta",
+        "title": "feat: live-wire BAB data pipeline, dark-mode dashboard, and monthly...",
+        "url": "https://github.com/ruchir321/Betting-Against-Beta/commit/0858632"
+      },
+      {
+        "date": "2026-12-10",
+        "repo": "world-bicycle-day",
+        "title": "Optimize data pipeline, add unified Toronto Cycling Explorer, and upgrade...",
+        "url": "https://github.com/ruchir321/world-bicycle-day/commit/bdb8609"
+      }
+    ],
+    "synced_date": "2026-12-27",
+    "total_contributions": 5257,
+    "weekly_totals": [
+      5,
+      0,
+      1,
+      0,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0,
+      2,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      4,
+      0,
+      0,
+      0,
+      2,
+      7,
+      12,
+      31,
+      8,
+      3,
+      3,
+      4,
+      0,
+      1,
+      0,
+      0,
+      7,
+      24,
+      29,
+      171,
+      161,
+      167,
+      54,
+      151,
+      470,
+      253,
+      208,
+      403,
+      490,
+      335,
+      1112,
+      699,
+      187,
+      209,
+      33
+    ],
+    "window_start": "2025-12-28"
+  },
+  "rss_items": [
+    {
+      "date": "2026-12-24",
+      "kind": "Writing",
+      "title": "Deleting 46% of an AI-Written Codebase (and 62% of Its Tests) in 3 Days",
+      "url": "https://tothedata.org/writing/deleting-46-percent-ai-codebase/"
+    },
+    {
+      "date": "2026-12-12",
+      "kind": "Project",
+      "title": "Toronto Transit Delay Audit",
+      "url": "https://tothedata.org/projects/civic-heartbeat-ttc/"
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "Writing",
+      "title": "Why More AI Coding Agents Do Not Automatically Move Faster: Lessons From a 46-Hour Build Week",
+      "url": "https://tothedata.org/writing/multi-agent-build-week-4-lanes/"
+    },
+    {
+      "date": "2026-06-03",
+      "kind": "Project",
+      "title": "Toronto Bike Theft & Rack Gap Atlas",
+      "url": "https://tothedata.org/projects/world-bicycle-day/"
+    },
+    {
+      "date": "2026-01-15",
+      "kind": "Project",
+      "title": "Toronto Open Data AI Assistant",
+      "url": "https://tothedata.org/projects/ckan-mcp-server/"
+    },
+    {
+      "date": "2025-10-28",
+      "kind": "Project",
+      "title": "Canadian Marine Freight Flow Analytics",
+      "url": "https://tothedata.org/projects/freight-flow/"
+    }
+  ]
+}
