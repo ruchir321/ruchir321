@@ -982,7 +982,7 @@ def render_header_svg(
 
     <rect class="callout-card" x="24" y="298" width="282" height="34" rx="4"/>
     <text class="serif callout-num" x="36" y="321">{total_commits:,}</text>
-    <text class="mono callout-lbl" x="118" y="318">52W COMMITS</text>
+    <text class="mono callout-lbl" x="118" y="318">52W CONTRIBS</text>
     <text class="mono callout-tag" x="294" y="318" text-anchor="end" fill="{t.secondary}">{active_days}D ACTIVE</text>
   </g>
 
@@ -1200,7 +1200,7 @@ def render_telemetry_svg(
         proof_elems.append(
             f'      <rect x="{px}" y="{py}" width="400" height="72" rx="4" fill="{t.canvas}" stroke="{t.rule}"/>\n'
             f'      <text class="mono card-org" x="{px + 14}" y="{py + 17}" fill="{color if color != t.accent_fill else t.accent_text}">{escape(org)}</text>\n'
-            f'      <text x="{px + 14}" y="{py + 41}"><tspan class="serif card-kpi">{escape(big_val)}</tspan><tspan class="kpi-unit" dx="7">{escape(unit)}</tspan></text>\n'
+            f'      <text x="{px + 14}" y="{py + 41}"><tspan class="serif card-kpi">{escape(big_val)}</tspan><tspan class="kpi-unit" dx="10">{escape(unit)}</tspan></text>\n'
             f'      <text class="card-desc" x="{px + 14}" y="{py + 56}">{escape(desc)}</text>\n'
             f'      <rect x="{px + 14}" y="{py + 63}" width="372" height="3.5" rx="1.75" fill="{t.surface}"/>\n'
             f'      <rect class="l3-bar-grow" x="{px + 14}" y="{py + 63}" width="{fill_w:.1f}" height="3.5" rx="1.75" fill="{color}" style="transform-origin: {px + 14}px {py + 64.75:.2f}px"/>'
@@ -1356,7 +1356,7 @@ def render_telemetry_svg(
 
   <!-- Persistent top telemetry rail -->
   <text class="mono rail" x="24" y="23"><tspan fill="{t.accent_text}" font-weight="700">PLATE 02</tspan>  &#xB7;  KINETIC TELEMETRY DECK</text>
-  <text class="mono rail-stat" x="304" y="23">{total_contributions:,} COMMITS  &#xB7;  {active_days}D ACTIVE  &#xB7;  {active_streak}D STREAK</text>
+  <text class="mono rail-stat" x="286" y="23">{total_contributions:,} CONTRIBUTIONS  &#xB7;  {active_days}D ACTIVE  &#xB7;  {active_streak}D STREAK</text>
   <rect x="718" y="9" width="162" height="20" rx="10" fill="{t.teal_soft}"/>
   <circle class="pulse" cx="731" cy="19" r="3.4" fill="{t.teal}"/>
   <circle cx="731" cy="19" r="3" fill="{t.teal}"/>
@@ -1386,7 +1386,7 @@ def render_telemetry_svg(
     <g class="lens-1">
       <text class="mono p-head" x="40" y="98" fill="{t.accent_text}">SHIPPING CADENCE  &#xB7;  GITHUB GRAPHQL</text>
       <text class="mono p-meta" x="552" y="98" text-anchor="end">PEAK {peak_week:,}/WK  &#xB7;  {public_repos} PUBLIC REPOS</text>
-      <text x="40" y="131"><tspan class="serif kpi">{total_contributions:,}</tspan><tspan class="kpi-unit" dx="8">contributions across {active_days} active coding days</tspan></text>
+      <text x="40" y="131"><tspan class="serif kpi">{total_contributions:,}</tspan><tspan class="kpi-unit" dx="11">contributions across {active_days} active coding days</tspan></text>
       <line x1="40" y1="162" x2="552" y2="162" stroke="{t.rule}" stroke-dasharray="2 4"/>
       <line x1="40" y1="200" x2="552" y2="200" stroke="{t.rule}" stroke-dasharray="2 4"/>
       <g class="l1-bars">
@@ -1415,7 +1415,7 @@ def render_telemetry_svg(
     <!-- LENS 02: Toronto Civic Atlas Live CKAN Open-Data Ledger (7s-14s) -->
     <g class="lens-2">
       <text class="mono p-head" x="40" y="98" fill="{t.teal}">TORONTO CIVIC ATLAS  &#xB7;  LIVE CKAN LEDGER</text>
-      <text x="40" y="135"><tspan class="serif kpi">{escape(rows_short)}</tspan><tspan class="kpi-unit" dx="8">audited civic rows</tspan></text>
+      <text x="40" y="135"><tspan class="serif kpi">{escape(rows_short)}</tspan><tspan class="kpi-unit" dx="14">audited civic rows</tspan></text>
       <text class="mono p-meta" x="40" y="153">TOTHEDATA-OPEN-DATA-LAB  &#xB7;  REFRESHED {escape(lab_refreshed)}</text>
 
       <rect x="40" y="170" width="166" height="68" rx="4" fill="{t.canvas}" stroke="{t.rule}"/>
@@ -1449,7 +1449,7 @@ def render_telemetry_svg(
 
     <!-- Col 1: Cadence & Code -->
     <text class="mono p-head" x="40" y="98" fill="{t.accent_text}">01  &#xB7;  CADENCE &amp; CODE</text>
-    <text x="40" y="129"><tspan class="serif kpi-sm">{total_contributions:,}</tspan><tspan class="kpi-unit" dx="6">commits</tspan></text>
+    <text x="40" y="129"><tspan class="serif kpi-sm">{total_contributions:,}</tspan><tspan class="kpi-unit" dx="9">contributions</tspan></text>
     <text class="mono p-meta" x="40" y="146">{active_days}D ACTIVE  &#xB7;  PEAK {peak_week:,}/WK</text>
     <line x1="40" y1="158" x2="284" y2="158" stroke="{t.rule}"/>
 {chr(10).join(reduced_lang_rows)}
@@ -1459,7 +1459,7 @@ def render_telemetry_svg(
 
     <!-- Col 2: Toronto Civic Atlas -->
     <text class="mono p-head" x="324" y="98" fill="{t.teal}">02  &#xB7;  TORONTO CIVIC ATLAS</text>
-    <text x="324" y="129"><tspan class="serif kpi-sm">{escape(rows_short)}</tspan><tspan class="kpi-unit" dx="6">audited rows</tspan></text>
+    <text x="324" y="129"><tspan class="serif kpi-sm">{escape(rows_short)}</tspan><tspan class="kpi-unit" dx="11">audited rows</tspan></text>
     <text class="mono p-meta" x="324" y="146">REFRESHED {escape(lab_refreshed)} · LIVE CKAN</text>
     <line x1="324" y1="158" x2="574" y2="158" stroke="{t.rule}"/>
     <text class="row-lbl" x="324" y="178">CKAN Packages</text>
@@ -1476,14 +1476,14 @@ def render_telemetry_svg(
 
     <!-- Col 3: Audited Model Proof -->
     <text class="mono p-head" x="614" y="98" fill="{t.accent_text}">03  &#xB7;  AUDITED PROOF</text>
-    <text class="row-lbl" x="614" y="124"><tspan class="mono row-val" fill="{t.accent_text}">CIBC</tspan>  14M records · SAS/SQL &amp; Tableau</text>
-    <text class="row-lbl" x="614" y="149"><tspan class="mono row-val" fill="{t.teal}">ACCENTURE</tspan>  +60% detection recall</text>
-    <text class="mono p-meta" x="614" y="164">10+ SOURCES · ~$3K/MO AWS · +50% VELOCITY</text>
+    <text class="row-lbl" x="614" y="124"><tspan class="mono row-val" fill="{t.accent_text}">CIBC</tspan><tspan dx="7">&#xB7; 14M records, SAS/SQL &amp; Tableau</tspan></text>
+    <text class="row-lbl" x="614" y="149"><tspan class="mono row-val" fill="{t.teal}">ACCENTURE</tspan><tspan dx="7">&#xB7; +60% detection recall</tspan></text>
+    <text class="mono p-meta" x="614" y="164">10+ SOURCES &#xB7; ~$3K/MO AWS &#xB7; +50% VELOCITY</text>
     <line x1="614" y1="176" x2="860" y2="176" stroke="{t.rule}"/>
-    <text class="row-lbl" x="614" y="198"><tspan class="mono row-val" fill="{t.amber}">FREIGHT FLOW</tspan>  4.73% 6-mo MAPE</text>
-    <text class="mono p-meta" x="614" y="213">9+ YRS STATCAN WDS · +13.95% YOY YTD</text>
-    <text class="row-lbl" x="614" y="236"><tspan class="mono row-val" fill="{t.accent_text}">BAB RISK</tspan>  +8.51%/yr 96-yr alpha</text>
-    <text class="mono p-meta" x="614" y="251">0.70 SHARPE · +2.32% US / +19.98% CA</text>
+    <text class="row-lbl" x="614" y="198"><tspan class="mono row-val" fill="{t.amber}">FREIGHT FLOW</tspan><tspan dx="7">&#xB7; 4.73% 6-mo MAPE</tspan></text>
+    <text class="mono p-meta" x="614" y="213">9+ YRS STATCAN WDS &#xB7; +13.95% YOY YTD</text>
+    <text class="row-lbl" x="614" y="236"><tspan class="mono row-val" fill="{t.accent_text}">BAB RISK</tspan><tspan dx="7">&#xB7; +8.51%/yr 96-yr alpha</tspan></text>
+    <text class="mono p-meta" x="614" y="251">0.70 SHARPE &#xB7; +2.32% US / +19.98% CA</text>
   </g>
 </svg>
 """

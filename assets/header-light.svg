@@ -742,7 +742,7 @@
 
     <rect class="callout-card" x="24" y="298" width="282" height="34" rx="4"/>
     <text class="serif callout-num" x="36" y="321">5,257</text>
-    <text class="mono callout-lbl" x="118" y="318">52W COMMITS</text>
+    <text class="mono callout-lbl" x="118" y="318">52W CONTRIBS</text>
     <text class="mono callout-tag" x="294" y="318" text-anchor="end" fill="#3B3A36">149D ACTIVE</text>
   </g>
 

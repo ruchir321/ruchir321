@@ -147,7 +147,7 @@
 
   <!-- Persistent top telemetry rail -->
   <text class="mono rail" x="24" y="23"><tspan fill="#A93412" font-weight="700">PLATE 02</tspan>  &#xB7;  KINETIC TELEMETRY DECK</text>
-  <text class="mono rail-stat" x="304" y="23">5,257 COMMITS  &#xB7;  149D ACTIVE  &#xB7;  53D STREAK</text>
+  <text class="mono rail-stat" x="286" y="23">5,257 CONTRIBUTIONS  &#xB7;  149D ACTIVE  &#xB7;  53D STREAK</text>
   <rect x="718" y="9" width="162" height="20" rx="10" fill="#DFEEEC"/>
   <circle class="pulse" cx="731" cy="19" r="3.4" fill="#0F766E"/>
   <circle cx="731" cy="19" r="3" fill="#0F766E"/>
@@ -177,7 +177,7 @@
     <g class="lens-1">
       <text class="mono p-head" x="40" y="98" fill="#A93412">SHIPPING CADENCE  &#xB7;  GITHUB GRAPHQL</text>
       <text class="mono p-meta" x="552" y="98" text-anchor="end">PEAK 1,112/WK  &#xB7;  23 PUBLIC REPOS</text>
-      <text x="40" y="131"><tspan class="serif kpi">5,257</tspan><tspan class="kpi-unit" dx="8">contributions across 149 active coding days</tspan></text>
+      <text x="40" y="131"><tspan class="serif kpi">5,257</tspan><tspan class="kpi-unit" dx="11">contributions across 149 active coding days</tspan></text>
       <line x1="40" y1="162" x2="552" y2="162" stroke="#DAD7CE" stroke-dasharray="2 4"/>
       <line x1="40" y1="200" x2="552" y2="200" stroke="#DAD7CE" stroke-dasharray="2 4"/>
       <g class="l1-bars">
@@ -286,7 +286,7 @@
     <!-- LENS 02: Toronto Civic Atlas Live CKAN Open-Data Ledger (7s-14s) -->
     <g class="lens-2">
       <text class="mono p-head" x="40" y="98" fill="#0F766E">TORONTO CIVIC ATLAS  &#xB7;  LIVE CKAN LEDGER</text>
-      <text x="40" y="135"><tspan class="serif kpi">11.7M+</tspan><tspan class="kpi-unit" dx="8">audited civic rows</tspan></text>
+      <text x="40" y="135"><tspan class="serif kpi">11.7M+</tspan><tspan class="kpi-unit" dx="14">audited civic rows</tspan></text>
       <text class="mono p-meta" x="40" y="153">TOTHEDATA-OPEN-DATA-LAB  &#xB7;  REFRESHED 2026-12-27</text>
 
       <rect x="40" y="170" width="166" height="68" rx="4" fill="#F4F3EE" stroke="#DAD7CE"/>
@@ -327,25 +327,25 @@
       <text class="mono p-meta" x="860" y="96" text-anchor="end">TOTHEDATA.ORG / RESUME</text>
       <rect x="40" y="106" width="400" height="72" rx="4" fill="#F4F3EE" stroke="#DAD7CE"/>
       <text class="mono card-org" x="54" y="123" fill="#A93412">CIBC · DATA SCIENTIST</text>
-      <text x="54" y="147"><tspan class="serif card-kpi">14M</tspan><tspan class="kpi-unit" dx="7">client records</tspan></text>
+      <text x="54" y="147"><tspan class="serif card-kpi">14M</tspan><tspan class="kpi-unit" dx="10">client records</tspan></text>
       <text class="card-desc" x="54" y="162">250+ variable SAS/SQL credit models &amp; live Tableau BI</text>
       <rect x="54" y="169" width="372" height="3.5" rx="1.75" fill="#ECEAE2"/>
       <rect class="l3-bar-grow" x="54" y="169" width="349.7" height="3.5" rx="1.75" fill="#C8431B" style="transform-origin: 54px 170.75px"/>
       <rect x="460" y="106" width="400" height="72" rx="4" fill="#F4F3EE" stroke="#DAD7CE"/>
       <text class="mono card-org" x="474" y="123" fill="#0F766E">ACCENTURE · ML ENGINEER</text>
-      <text x="474" y="147"><tspan class="serif card-kpi">+60%</tspan><tspan class="kpi-unit" dx="7">detection recall</tspan></text>
+      <text x="474" y="147"><tspan class="serif card-kpi">+60%</tspan><tspan class="kpi-unit" dx="10">detection recall</tspan></text>
       <text class="card-desc" x="474" y="162">10+ enterprise sources · ~$3K/mo AWS · +50% velocity</text>
       <rect x="474" y="169" width="372" height="3.5" rx="1.75" fill="#ECEAE2"/>
       <rect class="l3-bar-grow" x="474" y="169" width="327.4" height="3.5" rx="1.75" fill="#0F766E" style="transform-origin: 474px 170.75px"/>
       <rect x="40" y="188" width="400" height="72" rx="4" fill="#F4F3EE" stroke="#DAD7CE"/>
       <text class="mono card-org" x="54" y="205" fill="#9A5507">FREIGHT FLOW · STATCAN WDS</text>
-      <text x="54" y="229"><tspan class="serif card-kpi">4.73%</tspan><tspan class="kpi-unit" dx="7">6-month MAPE</tspan></text>
+      <text x="54" y="229"><tspan class="serif card-kpi">4.73%</tspan><tspan class="kpi-unit" dx="10">6-month MAPE</tspan></text>
       <text class="card-desc" x="54" y="244">9+ yrs (2017–2026) · +13.95% YoY 2026 YTD volume</text>
       <rect x="54" y="251" width="372" height="3.5" rx="1.75" fill="#ECEAE2"/>
       <rect class="l3-bar-grow" x="54" y="251" width="305.0" height="3.5" rx="1.75" fill="#9A5507" style="transform-origin: 54px 252.75px"/>
       <rect x="460" y="188" width="400" height="72" rx="4" fill="#F4F3EE" stroke="#DAD7CE"/>
       <text class="mono card-org" x="474" y="205" fill="#A93412">BETTING AGAINST BETA · RISK</text>
-      <text x="474" y="229"><tspan class="serif card-kpi">+8.51%/yr</tspan><tspan class="kpi-unit" dx="7">96-yr US alpha</tspan></text>
+      <text x="474" y="229"><tspan class="serif card-kpi">+8.51%/yr</tspan><tspan class="kpi-unit" dx="10">96-yr US alpha</tspan></text>
       <text class="card-desc" x="474" y="244">0.70 Sharpe (1930–2026) · +2.32% US / +19.98% CA live</text>
       <rect x="474" y="251" width="372" height="3.5" rx="1.75" fill="#ECEAE2"/>
       <rect class="l3-bar-grow" x="474" y="251" width="338.5" height="3.5" rx="1.75" fill="#C8431B" style="transform-origin: 474px 252.75px"/>
@@ -358,7 +358,7 @@
 
     <!-- Col 1: Cadence & Code -->
     <text class="mono p-head" x="40" y="98" fill="#A93412">01  &#xB7;  CADENCE &amp; CODE</text>
-    <text x="40" y="129"><tspan class="serif kpi-sm">5,257</tspan><tspan class="kpi-unit" dx="6">commits</tspan></text>
+    <text x="40" y="129"><tspan class="serif kpi-sm">5,257</tspan><tspan class="kpi-unit" dx="9">contributions</tspan></text>
     <text class="mono p-meta" x="40" y="146">149D ACTIVE  &#xB7;  PEAK 1,112/WK</text>
     <line x1="40" y1="158" x2="284" y2="158" stroke="#DAD7CE"/>
       <rect x="40" y="171.0" width="7" height="7" rx="1.5" fill="#C8431B"/>
@@ -379,7 +379,7 @@
 
     <!-- Col 2: Toronto Civic Atlas -->
     <text class="mono p-head" x="324" y="98" fill="#0F766E">02  &#xB7;  TORONTO CIVIC ATLAS</text>
-    <text x="324" y="129"><tspan class="serif kpi-sm">11.7M+</tspan><tspan class="kpi-unit" dx="6">audited rows</tspan></text>
+    <text x="324" y="129"><tspan class="serif kpi-sm">11.7M+</tspan><tspan class="kpi-unit" dx="11">audited rows</tspan></text>
     <text class="mono p-meta" x="324" y="146">REFRESHED 2026-12-27 · LIVE CKAN</text>
     <line x1="324" y1="158" x2="574" y2="158" stroke="#DAD7CE"/>
     <text class="row-lbl" x="324" y="178">CKAN Packages</text>
@@ -396,13 +396,13 @@
 
     <!-- Col 3: Audited Model Proof -->
     <text class="mono p-head" x="614" y="98" fill="#A93412">03  &#xB7;  AUDITED PROOF</text>
-    <text class="row-lbl" x="614" y="124"><tspan class="mono row-val" fill="#A93412">CIBC</tspan>  14M records · SAS/SQL &amp; Tableau</text>
-    <text class="row-lbl" x="614" y="149"><tspan class="mono row-val" fill="#0F766E">ACCENTURE</tspan>  +60% detection recall</text>
-    <text class="mono p-meta" x="614" y="164">10+ SOURCES · ~$3K/MO AWS · +50% VELOCITY</text>
+    <text class="row-lbl" x="614" y="124"><tspan class="mono row-val" fill="#A93412">CIBC</tspan><tspan dx="7">&#xB7; 14M records, SAS/SQL &amp; Tableau</tspan></text>
+    <text class="row-lbl" x="614" y="149"><tspan class="mono row-val" fill="#0F766E">ACCENTURE</tspan><tspan dx="7">&#xB7; +60% detection recall</tspan></text>
+    <text class="mono p-meta" x="614" y="164">10+ SOURCES &#xB7; ~$3K/MO AWS &#xB7; +50% VELOCITY</text>
     <line x1="614" y1="176" x2="860" y2="176" stroke="#DAD7CE"/>
-    <text class="row-lbl" x="614" y="198"><tspan class="mono row-val" fill="#9A5507">FREIGHT FLOW</tspan>  4.73% 6-mo MAPE</text>
-    <text class="mono p-meta" x="614" y="213">9+ YRS STATCAN WDS · +13.95% YOY YTD</text>
-    <text class="row-lbl" x="614" y="236"><tspan class="mono row-val" fill="#A93412">BAB RISK</tspan>  +8.51%/yr 96-yr alpha</text>
-    <text class="mono p-meta" x="614" y="251">0.70 SHARPE · +2.32% US / +19.98% CA</text>
+    <text class="row-lbl" x="614" y="198"><tspan class="mono row-val" fill="#9A5507">FREIGHT FLOW</tspan><tspan dx="7">&#xB7; 4.73% 6-mo MAPE</tspan></text>
+    <text class="mono p-meta" x="614" y="213">9+ YRS STATCAN WDS &#xB7; +13.95% YOY YTD</text>
+    <text class="row-lbl" x="614" y="236"><tspan class="mono row-val" fill="#A93412">BAB RISK</tspan><tspan dx="7">&#xB7; +8.51%/yr 96-yr alpha</tspan></text>
+    <text class="mono p-meta" x="614" y="251">0.70 SHARPE &#xB7; +2.32% US / +19.98% CA</text>
   </g>
 </svg>
