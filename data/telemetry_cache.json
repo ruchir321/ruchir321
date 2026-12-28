@@ -12,44 +12,44 @@
     "zombie_pre2020_pct": 46.96
   },
   "github": {
-    "active_days": 149,
-    "active_streak": 53,
+    "active_days": 151,
+    "active_streak": 54,
     "languages": [
       {
         "name": "Python",
-        "share": 41.2
+        "share": 40.8
       },
       {
         "name": "Astro",
-        "share": 29.9
+        "share": 28.0
       },
       {
         "name": "TypeScript",
-        "share": 16.7
+        "share": 17.5
       },
       {
         "name": "JavaScript",
-        "share": 8.8
+        "share": 10.5
       },
       {
         "name": "MDX",
-        "share": 3.3
+        "share": 3.1
       }
     ],
     "peak_week": 1112,
     "public_repos": 23,
     "recent_commits": [
       {
+        "date": "2026-12-28",
+        "repo": "ruchir321.github.io",
+        "title": "chore(seo): enable full git history in CI, brand civic OG cards, and...",
+        "url": "https://github.com/ruchir321/ruchir321.github.io/commit/7585f66"
+      },
+      {
         "date": "2026-12-27",
         "repo": "tothedata-open-data-lab",
         "title": "chore(data): refresh Toronto CKAN lab data (557 packages, 8454 active STRs)",
         "url": "https://github.com/ruchir321/tothedata-open-data-lab/commit/d40c979"
-      },
-      {
-        "date": "2026-12-27",
-        "repo": "ruchir321.github.io",
-        "title": "ci(deploy): harden Cloudflare bundle checks, strict-ssl, dry-run parity...",
-        "url": "https://github.com/ruchir321/ruchir321.github.io/commit/32d34b3"
       },
       {
         "date": "2026-12-27",
@@ -76,8 +76,8 @@
         "url": "https://github.com/ruchir321/world-bicycle-day/commit/bdb8609"
       }
     ],
-    "synced_date": "2026-12-27",
-    "total_contributions": 5257,
+    "synced_date": "2026-12-28",
+    "total_contributions": 5293,
     "weekly_totals": [
       5,
       0,
@@ -116,8 +116,8 @@
       7,
       24,
       29,
-      171,
-      161,
+      151,
+      181,
       167,
       54,
       151,
@@ -131,11 +131,17 @@
       699,
       187,
       209,
-      33
+      69
     ],
     "window_start": "2025-12-28"
   },
   "rss_items": [
+    {
+      "date": "2026-12-25",
+      "kind": "Civic Audit",
+      "title": "EP04: The 1987 Zombie Permit Tower",
+      "url": "https://tothedata.org/episodes/ep04-1987-zombie-permits/"
+    },
     {
       "date": "2026-12-24",
       "kind": "Writing",
@@ -165,12 +171,6 @@
       "kind": "Project",
       "title": "Toronto Open Data AI Assistant",
       "url": "https://tothedata.org/projects/ckan-mcp-server/"
-    },
-    {
-      "date": "2025-10-28",
-      "kind": "Project",
-      "title": "Canadian Marine Freight Flow Analytics",
-      "url": "https://tothedata.org/projects/freight-flow/"
     }
   ]
 }

@@ -58,12 +58,12 @@ Turning complex operational, financial, and civic datasets into auditable dashbo
 <!-- live-feed:start -->
 | Date | Track | Entry |
 | :--- | :--- | :--- |
+| `2026-12-28` | Code | [`ruchir321.github.io`](https://github.com/ruchir321/ruchir321.github.io/commit/7585f66): chore(seo): enable full git history in CI, brand civic OG cards, and... |
 | `2026-12-27` | Code | [`tothedata-open-data-lab`](https://github.com/ruchir321/tothedata-open-data-lab/commit/d40c979): chore(data): refresh Toronto CKAN lab data (557 packages, 8454 active STRs) |
-| `2026-12-27` | Code | [`ruchir321.github.io`](https://github.com/ruchir321/ruchir321.github.io/commit/32d34b3): ci(deploy): harden Cloudflare bundle checks, strict-ssl, dry-run parity... |
 | `2026-12-27` | Code | [`ckan-mcp-server`](https://github.com/ruchir321/ckan-mcp-server/commit/7e151f3): Merged PR #7: pr6 local hybrid rerank |
+| `2026-12-25` | Civic Audit | [EP04: The 1987 Zombie Permit Tower](https://tothedata.org/episodes/ep04-1987-zombie-permits/) |
 | `2026-12-24` | Writing | [Deleting 46% of an AI-Written Codebase (and 62% of Its Tests) in 3 Days](https://tothedata.org/writing/deleting-46-percent-ai-codebase/) |
 | `2026-12-12` | Project | [Toronto Transit Delay Audit](https://tothedata.org/projects/civic-heartbeat-ttc/) |
-| `2026-12-10` | Writing | [Why More AI Coding Agents Do Not Automatically Move Faster: Lessons From a 46-Hour Build Week](https://tothedata.org/writing/multi-agent-build-week-4-lanes/) |
 <!-- live-feed:end -->
 
 <details>
