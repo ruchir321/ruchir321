@@ -29,8 +29,8 @@
       3.5%         { transform: translateY(96px); opacity: 1; }
       7.0%         { transform: translateY(164px); opacity: 1; }
       10.5%        { transform: translateY(252px); opacity: 1; }
-      11.0%, 99.5% { transform: translateY(252px); opacity: 0; }
-      100.0%       { transform: translateY(36px); opacity: 1; }
+      11.0%, 55.0% { transform: translateY(252px); opacity: 0; }
+      55.5%, 100%  { transform: translateY(36px); opacity: 1; }
     }
 
     .slip-b {
