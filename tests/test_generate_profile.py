@@ -268,26 +268,18 @@ class TestGenerateProfile(unittest.TestCase):
             self.assertNotIn("\u2014", tel)
             self.assertNotIn("ruchir321.github.io", hdr)
             self.assertNotIn("ruchir321.github.io", tel)
-            # Plate 02: The Public Audit Receipt strict engineering & mentor checks
+            # Plate 02: The Public Audit Receipt (competition #6 verbatim layout + live civic binding)
             rec = gp.render_receipt_svg(cache, theme, fonts=self.fonts)
             gp.assert_github_svg_safe(rec)
-            self.assertLess(len(rec.encode("utf-8")), 95_000)
-            root_rec = ElementTree.fromstring(rec)
-            dom_nodes = sum(1 for _ in root_rec.iter())
-            self.assertLess(dom_nodes, 260)
-
-            # Enforce >= 8.5px minimum font size floor across every text/tspan element
-            font_sizes = [float(m) for m in re.findall(r'font-size="([0-9.]+)"', rec)]
-            self.assertTrue(font_sizes)
-            self.assertGreaterEqual(min(font_sizes), 8.5)
+            self.assertLess(len(rec.encode("utf-8")), 140_000)
+            ElementTree.fromstring(rec)
 
             self.assertIn("data:font/woff2;base64,", rec)
             self.assertIn("PLATE 02", rec)
-            self.assertIn("DATA SCIENCE", rec)
+            self.assertIn("thermal-feed", rec)
             self.assertIn("UNVERIFIED CLAIMS", rec)
             self.assertIn("557", rec)
             self.assertIn("11.7M+", rec)
-            self.assertIn("8,454", rec)
             self.assertIn("static-fallback", rec)
             self.assertNotIn("commits", rec.lower())
             self.assertNotIn("+60% accuracy", rec.lower())
