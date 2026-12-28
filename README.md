@@ -20,11 +20,17 @@
   </samp>
 </p>
 
-Turning complex operational, financial, and civic data into auditable dashboards, risk models, forecasts, and governed AI tools in Toronto.
+Turning complex operational, financial, and civic datasets into auditable dashboards, risk models, forecasts, and governed AI tools in Toronto, ON. Former **Data Scientist at CIBC** and **Machine Learning Engineer at Accenture** (+60% detection recall); founder of [TOtheData](https://tothedata.org/atlas/) (Toronto Open Data Awards 2025 Honorable Mention) and UBC Sauder MBAN graduate (3.8 / 4.0).
 
-- **CIBC**, Data Scientist (Toronto, ON): built a 250+ variable SAS and SQL dataset across 14M client records (10+ CIW tables), SHAP-explainable credit acquisition and retention classifiers, and a live Tableau BI dashboard wired to monthly modeling tables.
-- **Accenture**, Machine Learning Engineer (Bengaluru, India): raised sensitive-data detection recall by +60% across 10+ enterprise sources using spaCy and BERT, cut ~$3K/mo in AWS spend, and lifted 8-person team delivery velocity by 50%.
-- **TOtheData** &amp; Education: founder of [TOtheData](https://tothedata.org/atlas/) (Toronto Open Data Awards 2025 Honorable Mention for Innovation) and Master of Business Analytics graduate from UBC Sauder School of Business (GPA 3.8 / 4.0).
+<p align="center">
+  <a href="https://tothedata.org/resume/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ruchir321/ruchir321/assets/receipt-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ruchir321/ruchir321/assets/receipt-light.svg" />
+      <img alt="The Public Audit Receipt: 4-seal verification docket and live thermal audit printout of Ruchir Attri's verified CIBC, Accenture, TOtheData, and quant credentials" src="https://raw.githubusercontent.com/ruchir321/ruchir321/assets/receipt-light.svg" width="900" />
+    </picture>
+  </a>
+</p>
 
 <p align="center">
   <a href="https://tothedata.org/atlas/">

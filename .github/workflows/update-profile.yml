@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           STAGE_DIR="$(mktemp -d)"
-          cp assets/header-light.svg assets/header-dark.svg assets/telemetry-light.svg assets/telemetry-dark.svg "$STAGE_DIR/"
+          cp assets/header-light.svg assets/header-dark.svg assets/receipt-light.svg assets/receipt-dark.svg assets/telemetry-light.svg assets/telemetry-dark.svg "$STAGE_DIR/"
 
           CURRENT_ASSETS_TREE=""
           if git ls-remote --exit-code --heads origin assets >/dev/null 2>&1; then
@@ -65,7 +65,7 @@ jobs:
             git checkout --orphan assets-publish
             git rm -rf . >/dev/null 2>&1 || true
             cp "$STAGE_DIR"/*.svg .
-            git add header-light.svg header-dark.svg telemetry-light.svg telemetry-dark.svg
+            git add header-light.svg header-dark.svg receipt-light.svg receipt-dark.svg telemetry-light.svg telemetry-dark.svg
             NEW_ASSETS_TREE="$(git write-tree)"
             if [ -n "$CURRENT_ASSETS_TREE" ] && [ "$NEW_ASSETS_TREE" = "$CURRENT_ASSETS_TREE" ]; then
               echo "No SVG changes for orphan assets branch."

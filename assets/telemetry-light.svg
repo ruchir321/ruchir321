@@ -146,7 +146,7 @@
   <line x1="1" y1="38.5" x2="899" y2="38.5" stroke="#DAD7CE"/>
 
   <!-- Persistent top telemetry rail -->
-  <text class="mono rail" x="24" y="23"><tspan fill="#A93412" font-weight="700">PLATE 02</tspan>  &#xB7;  KINETIC TELEMETRY DECK</text>
+  <text class="mono rail" x="24" y="23"><tspan fill="#A93412" font-weight="700">PLATE 03</tspan>  &#xB7;  KINETIC TELEMETRY DECK</text>
   <text class="mono rail-stat" x="286" y="23">5,257 CONTRIBUTIONS  &#xB7;  149D ACTIVE  &#xB7;  53D STREAK</text>
   <rect x="718" y="9" width="162" height="20" rx="10" fill="#DFEEEC"/>
   <circle class="pulse" cx="731" cy="19" r="3.4" fill="#0F766E"/>

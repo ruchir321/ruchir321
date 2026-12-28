@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
+from xml.etree import ElementTree
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
@@ -266,6 +268,33 @@ class TestGenerateProfile(unittest.TestCase):
             self.assertNotIn("\u2014", tel)
             self.assertNotIn("ruchir321.github.io", hdr)
             self.assertNotIn("ruchir321.github.io", tel)
+            # Plate 02: The Public Audit Receipt strict engineering & mentor checks
+            rec = gp.render_receipt_svg(cache, theme, fonts=self.fonts)
+            gp.assert_github_svg_safe(rec)
+            self.assertLess(len(rec.encode("utf-8")), 95_000)
+            root_rec = ElementTree.fromstring(rec)
+            dom_nodes = sum(1 for _ in root_rec.iter())
+            self.assertLess(dom_nodes, 260)
+
+            # Enforce >= 8.5px minimum font size floor across every text/tspan element
+            font_sizes = [float(m) for m in re.findall(r'font-size="([0-9.]+)"', rec)]
+            self.assertTrue(font_sizes)
+            self.assertGreaterEqual(min(font_sizes), 8.5)
+
+            self.assertIn("data:font/woff2;base64,", rec)
+            self.assertIn("PLATE 02", rec)
+            self.assertIn("DATA SCIENCE", rec)
+            self.assertIn("UNVERIFIED CLAIMS", rec)
+            self.assertIn("557", rec)
+            self.assertIn("11.7M+", rec)
+            self.assertIn("8,454", rec)
+            self.assertIn("static-fallback", rec)
+            self.assertNotIn("commits", rec.lower())
+            self.assertNotIn("+60% accuracy", rec.lower())
+            self.assertNotIn("\u2014", rec)
+            self.assertNotIn("@tothedata", rec.lower())
+            self.assertIn("PLATE 03", tel)
+
             self.assertEqual(theme_name, theme.name)
 
     def test_soft_fallback_and_readme_injection(self) -> None:
@@ -305,6 +334,8 @@ class TestGenerateProfile(unittest.TestCase):
             for filename in (
                 "header-light.svg",
                 "header-dark.svg",
+                "receipt-light.svg",
+                "receipt-dark.svg",
                 "telemetry-light.svg",
                 "telemetry-dark.svg",
             ):

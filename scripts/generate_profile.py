@@ -998,13 +998,581 @@ def render_header_svg(
     return svg
 
 
+# ---------------------------------------------------------------------------
+# Plate 02: The Public Audit Receipt (900x360, lean DOM, >= 8.5px font floor)
+# ---------------------------------------------------------------------------
+
+def _serrated_polygon(x: float, y: float, w: float, h: float, tooth_w: float = 8.0, tooth_h: float = 4.5) -> str:
+    """Return SVG polygon points for a serrated thermal receipt slip."""
+    pts: list[str] = []
+    n = int(round(w / tooth_w))
+    step = w / n
+    pts.append(f"{x:.1f},{y + tooth_h:.1f}")
+    for i in range(n):
+        x_mid = x + (i + 0.5) * step
+        x_end = x + (i + 1) * step
+        pts.append(f"{x_mid:.1f},{y:.1f}")
+        pts.append(f"{x_end:.1f},{y + tooth_h:.1f}")
+    pts.append(f"{x + w:.1f},{y + h - tooth_h:.1f}")
+    for i in range(n - 1, -1, -1):
+        x_mid = x + (i + 0.5) * step
+        x_start = x + i * step
+        pts.append(f"{x_mid:.1f},{y + h:.1f}")
+        pts.append(f"{x_start:.1f},{y + h - tooth_h:.1f}")
+    return " ".join(pts)
+
+
+def _barcode_single_path(x0: float, y0: float, width: float, height: float) -> str:
+    """Merge deterministic Code-128 bars into one single SVG <path> d-string (1 DOM node)."""
+    pattern = (
+        2, 1, 2, 2, 2, 2, 1, 2, 1, 1, 3, 2, 2, 1, 1, 3, 2, 2, 1, 2, 2, 1, 3, 1,
+        2, 2, 1, 1, 2, 3, 1, 1, 3, 2, 1, 2, 2, 1, 2, 1, 3, 2, 1, 2, 1, 3, 2, 1,
+        3, 1, 1, 2, 2, 2, 1, 2, 2, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 2, 2, 1, 1, 2,
+        1, 3, 2, 1, 2, 2, 2, 1, 2, 2, 1, 1, 2, 3, 1, 2, 1, 2, 3, 1, 1, 2, 2, 2,
+        2, 1, 3, 1, 1, 2, 2, 1, 2, 3, 1, 1, 2, 3, 3, 1, 1, 1, 2,
+    )
+    unit = width / sum(pattern)
+    cmds: list[str] = []
+    cx = x0
+    h_str = f"{height:.1f}"
+    y_str = f"{y0:.1f}"
+    for idx, units in enumerate(pattern):
+        w = units * unit
+        if idx % 2 == 0:
+            bw = max(w, 0.9)
+            cmds.append(f"M{cx:.2f} {y_str}h{bw:.2f}v{h_str}h-{bw:.2f}Z")
+        cx += w
+    return "".join(cmds)
+
+
+def render_receipt_svg(
+    cache: dict[str, Any],
+    theme: Theme,
+    *,
+    fonts: dict[str, str] | None = None,
+) -> str:
+    """Render Plate 02: The Public Audit Receipt (900x360, >= 8.5px floor, < 260 DOM nodes)."""
+    gh = cache["github"]
+    civic = cache["civic_atlas"]
+    t = theme
+
+    synced_date = str(gh["synced_date"])
+    ckan_packages = int(civic["ckan_packages"])
+    rows_short = format_rows_short(int(civic["audited_rows"]))
+    active_strs = int(civic["active_strs"])
+    published_studies = int(civic["published_studies"])
+
+    is_dark = t.name == "dark"
+    desk = "#121318" if is_dark else "#E8E5DC"
+    grid = "#1B1D24" if is_dark else "#DDD9CE"
+    paper = "#181A21" if is_dark else "#FFFFFF"
+    paper_edge = "#2B2F3B" if is_dark else "#CFCBC0"
+    paper_shadow = "#050608" if is_dark else "#B5B0A3"
+    paper_tint = "#1E2029" if is_dark else "#F6F5F0"
+    printer_body = "#1C1E26" if is_dark else "#23221F"
+    printer_top = "#282B36" if is_dark else "#34322E"
+    printer_chute = "#07080A" if is_dark else "#0F0E0D"
+    amber_soft = "#2B2110" if is_dark else "#F5EAD8"
+    slate_soft = "#1E2430" if is_dark else "#E2E8F0"
+    stamp_opacity = "0.15" if is_dark else "0.10"
+    led_feed_col = "#FBBF24"
+    led_seal_col = "#F07148"
+
+    x0 = 404.0
+    w = 436.0
+    h = 248.0
+    slip_poly = _serrated_polygon(x0, 0.0, w, h)
+    shadow_poly = _serrated_polygon(x0 + 3.0, 4.0, w, h)
+    static_poly = _serrated_polygon(x0, 82.0, w, 250.0)
+    barcode_b = _barcode_single_path(x0 + 58.0, 204.0, w - 116.0, 20.0)
+    barcode_static = _barcode_single_path(x0 + 58.0, 290.0, w - 116.0, 18.0)
+
+    font_css = build_font_face_css(fonts)
+
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-labelledby="rec-title rec-desc">
+  <title id="rec-title">Plate 02: The Public Audit Receipt for Ruchir Attri</title>
+  <desc id="rec-desc">Permanent 4-seal verification docket and live thermal audit receipt printer synced {escape(synced_date)}. Data Science, BI, Risk Analytics and Applied AI. CIBC Data Scientist (14M client records, 250+ SAS/SQL variables, SHAP credit models, live Tableau BI), Accenture Machine Learning Engineer (+60% detection recall across 10+ sources, ~$3K/mo AWS saved, +50% team velocity), Toronto Open Data Awards 2025 Honorable Mention (ckan-mcp-server, TOtheData {ckan_packages:,} CKAN packages, {escape(rows_short)} audited civic rows, {active_strs:,} active STRs, {published_studies} studies), UBC Sauder MBAN (3.8/4.0), Freight Flow (4.73% 6-mo MAPE), Betting Against Beta (+8.51%/yr 96-yr alpha), and IRJET peer-reviewed GAN (26.87 dB). Unverified claims: 0.00.</desc>
+  <style>
+    {font_css}
+    svg {{ fill: {t.ink}; font-family: 'AtlasSans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }}
+    .serif {{ font-family: 'AtlasSerif', Georgia, 'Times New Roman', serif; }}
+    .mono {{ font-family: 'AtlasMono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }}
+
+    /* Seamless 15s top-to-bottom thermal print + clean tear drop (zero overlap, zero floating barcode) */
+    .slip-a {{
+      animation: feed-slip-a 15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }}
+    @keyframes feed-slip-a {{
+      0.0%         {{ transform: translateY(-12px); opacity: 0.92; }}
+      3.0%, 45.0%  {{ transform: translateY(6px); opacity: 1; }}
+      49.2%        {{ transform: translateY(276px); opacity: 0; }}
+      49.5%, 99.5% {{ transform: translateY(-16px); opacity: 0; }}
+      100.0%       {{ transform: translateY(-12px); opacity: 0.92; }}
+    }}
+
+    .curtain-a {{
+      animation: print-curtain-a 15s linear infinite;
+    }}
+    @keyframes print-curtain-a {{
+      0.0%         {{ transform: translateY(36px); opacity: 1; }}
+      3.5%         {{ transform: translateY(96px); opacity: 1; }}
+      7.0%         {{ transform: translateY(164px); opacity: 1; }}
+      10.5%        {{ transform: translateY(252px); opacity: 1; }}
+      11.0%, 99.5% {{ transform: translateY(252px); opacity: 0; }}
+      100.0%       {{ transform: translateY(36px); opacity: 1; }}
+    }}
+
+    .slip-b {{
+      opacity: 0;
+      animation: feed-slip-b 15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }}
+    @keyframes feed-slip-b {{
+      0.0%, 49.6%  {{ transform: translateY(-16px); opacity: 0; }}
+      52.4%, 94.2% {{ transform: translateY(6px); opacity: 1; }}
+      98.8%        {{ transform: translateY(276px); opacity: 0; }}
+      99.2%, 100%  {{ transform: translateY(-16px); opacity: 0; }}
+    }}
+
+    .curtain-b {{
+      animation: print-curtain-b 15s linear infinite;
+    }}
+    @keyframes print-curtain-b {{
+      0.0%, 49.6%  {{ transform: translateY(28px); opacity: 1; }}
+      53.2%        {{ transform: translateY(94px); opacity: 1; }}
+      56.8%        {{ transform: translateY(166px); opacity: 1; }}
+      60.4%        {{ transform: translateY(252px); opacity: 1; }}
+      61.0%, 100%  {{ transform: translateY(252px); opacity: 0; }}
+    }}
+
+    /* Physical rubber-stamp impact with tilted micro-bounce and ink settle */
+    .stamp-a1 {{
+      opacity: 0;
+      transform: scale(1.16) rotate(-4deg);
+      animation: hit-a1 15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }}
+    @keyframes hit-a1 {{
+      0%, 13.5% {{ opacity: 0; transform: scale(1.16) rotate(-4deg); }}
+      15.2%     {{ opacity: 0.98; transform: scale(0.96) rotate(0.6deg); }}
+      16.8%     {{ opacity: 0.93; transform: scale(1.0) rotate(0deg); }}
+      49.5%     {{ opacity: 0.93; transform: scale(1.0) rotate(0deg); }}
+      51%, 100% {{ opacity: 0; transform: scale(1.16) rotate(-4deg); }}
+    }}
+
+    .stamp-a2 {{
+      opacity: 0;
+      transform: scale(1.16) rotate(4deg);
+      animation: hit-a2 15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }}
+    @keyframes hit-a2 {{
+      0%, 20.5% {{ opacity: 0; transform: scale(1.16) rotate(4deg); }}
+      22.2%     {{ opacity: 0.98; transform: scale(0.96) rotate(-0.6deg); }}
+      23.8%     {{ opacity: 0.93; transform: scale(1.0) rotate(0deg); }}
+      49.5%     {{ opacity: 0.93; transform: scale(1.0) rotate(0deg); }}
+      51%, 100% {{ opacity: 0; transform: scale(1.16) rotate(4deg); }}
+    }}
+
+    .stamp-b1 {{
+      opacity: 0;
+      transform: scale(1.16) rotate(-5deg);
+      animation: hit-b1 15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }}
+    @keyframes hit-b1 {{
+      0%, 62.0% {{ opacity: 0; transform: scale(1.16) rotate(-5deg); }}
+      63.8%     {{ opacity: 0.98; transform: scale(0.96) rotate(0.7deg); }}
+      65.4%     {{ opacity: 0.94; transform: scale(1.0) rotate(0deg); }}
+      98.5%     {{ opacity: 0.94; transform: scale(1.0) rotate(0deg); }}
+      100%      {{ opacity: 0; transform: scale(1.16) rotate(-5deg); }}
+    }}
+
+    /* High-visibility printer LEDs and thermal head glow */
+    .led-feed {{
+      animation: led-feed-cycle 15s linear infinite;
+    }}
+    @keyframes led-feed-cycle {{
+      0%, 9.5%   {{ opacity: 1; }}
+      10%, 45.5% {{ opacity: 0.42; }}
+      46%, 59%   {{ opacity: 1; }}
+      59.5%, 94% {{ opacity: 0.42; }}
+      94.5%, 100% {{ opacity: 1; }}
+    }}
+
+    .led-seal {{
+      animation: led-seal-cycle 15s linear infinite;
+    }}
+    @keyframes led-seal-cycle {{
+      0%, 13%    {{ opacity: 0.42; }}
+      14%, 25%   {{ opacity: 1; }}
+      26%, 61.5% {{ opacity: 0.42; }}
+      62%, 68%   {{ opacity: 1; }}
+      69%, 100%  {{ opacity: 0.42; }}
+    }}
+
+    .thermal-head {{
+      animation: head-glow 15s linear infinite;
+    }}
+    @keyframes head-glow {{
+      0%, 9.5%    {{ opacity: 0.85; }}
+      10%, 45.5%  {{ opacity: 0.0; }}
+      46%, 59%    {{ opacity: 0.85; }}
+      59.5%, 94%  {{ opacity: 0.0; }}
+      94.5%, 100% {{ opacity: 0.85; }}
+    }}
+
+    .tear-flash {{
+      animation: tear-pulse 15s linear infinite;
+    }}
+    @keyframes tear-pulse {{
+      0%, 45%     {{ opacity: 0; }}
+      46%, 47.5%  {{ opacity: 0.95; }}
+      49%, 93.5%  {{ opacity: 0; }}
+      94.5%, 96%  {{ opacity: 0.95; }}
+      97.5%, 100% {{ opacity: 0; }}
+    }}
+
+    /* Left docket active batch border sync */
+    .docket-a {{
+      animation: sync-docket-a 15s ease-in-out infinite;
+    }}
+    @keyframes sync-docket-a {{
+      0%, 46%   {{ stroke: {t.accent_fill}; }}
+      49%, 95%  {{ stroke: {t.rule}; }}
+      98%, 100% {{ stroke: {t.accent_fill}; }}
+    }}
+
+    .docket-b {{
+      animation: sync-docket-b 15s ease-in-out infinite;
+    }}
+    @keyframes sync-docket-b {{
+      0%, 46%   {{ stroke: {t.rule}; }}
+      49%, 95%  {{ stroke: {t.teal}; }}
+      98%, 100% {{ stroke: {t.rule}; }}
+    }}
+
+    .live-dot {{
+      animation: dot-pulse 2.6s ease-in-out infinite;
+    }}
+    @keyframes dot-pulse {{
+      0%, 100% {{ opacity: 1; }}
+      50%      {{ opacity: 0.4; }}
+    }}
+
+    .static-fallback {{ display: none; }}
+
+    @media (prefers-reduced-motion: reduce) {{
+      .slip-a, .slip-b, .curtain-a, .curtain-b, .stamp-a1, .stamp-a2, .stamp-b1,
+      .led-feed, .led-seal, .thermal-head, .tear-flash,
+      .docket-a, .docket-b, .live-dot {{
+        animation: none !important;
+      }}
+      .animated-stage, .tear-flash, .thermal-head {{ display: none; }}
+      .static-fallback {{ display: block; }}
+    }}
+  </style>
+
+  <defs>
+    <clipPath id="rec-outer">
+      <rect x="0.5" y="0.5" width="899" height="359" rx="10"/>
+    </clipPath>
+    <clipPath id="paper-slot-clip">
+      <rect x="392" y="77" width="460" height="265"/>
+    </clipPath>
+    <clipPath id="slip-inner-clip">
+      <rect x="{x0 + 1:.1f}" y="5" width="{w - 2:.1f}" height="{h - 10:.1f}"/>
+    </clipPath>
+    <pattern id="desk-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="{grid}" stroke-width="0.7"/>
+    </pattern>
+    <linearGradient id="chute-shadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="printer-bezel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="{printer_top}"/>
+      <stop offset="100%" stop-color="{printer_body}"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#rec-outer)">
+    <rect width="900" height="360" fill="{t.canvas}"/>
+
+    <!-- Top framing rail -->
+    <rect x="0" y="0" width="900" height="32" fill="{t.surface}"/>
+    <line x1="0" y1="32" x2="900" y2="32" stroke="{t.rule}" stroke-width="1"/>
+    <circle cx="24" cy="16" r="3" fill="{t.accent_fill}"/>
+    <text class="mono" x="35" y="19.5" font-size="9.0" font-weight="700" letter-spacing="1.0" fill="{t.muted}"><tspan fill="{t.accent_text}">PLATE 02</tspan>  &#xB7;  THE PUBLIC AUDIT RECEIPT</text>
+    <text class="mono" x="876" y="19.5" text-anchor="end" font-size="8.6" font-weight="600" letter-spacing="0.7" fill="{t.secondary}">DATA SCIENCE  &#xB7;  BI  &#xB7;  RISK ANALYTICS  &#xB7;  APPLIED AI</text>
+
+    <!-- LEFT COLUMN: PERMANENT 4-SEAL VERIFICATION DOCKET (instant 6-sec scan) -->
+    <rect x="24" y="44" width="3.5" height="41" rx="1.75" fill="{t.accent_fill}"/>
+    <text class="serif" x="36" y="64" font-size="22" font-weight="600" letter-spacing="-0.3" fill="{t.ink}">Decisions Teams Can Audit.</text>
+    <text class="mono" x="36" y="81" font-size="8.6" font-weight="600" letter-spacing="0.65" fill="{t.muted}">4-SEAL DOCKET  &#xB7;  SYNCED {escape(synced_date)}</text>
+
+    <!-- Seal 01: CIBC -->
+    <g>
+      <rect class="docket-a" x="24" y="94" width="326" height="53" rx="4" fill="{t.elevated}" stroke="{t.rule}" stroke-width="1.15"/>
+      <rect x="24.5" y="94.5" width="80" height="52" rx="3.5" fill="{t.accent_soft}"/>
+      <line x1="104.5" y1="94.5" x2="104.5" y2="146.5" stroke="{t.rule}" stroke-width="1"/>
+      <text class="serif" x="64.5" y="122" text-anchor="middle" font-size="22" font-weight="600" fill="{t.ink}">14M</text>
+      <text class="mono" x="64.5" y="138" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="0.4" fill="{t.accent_text}">RECORDS</text>
+      <text class="mono" x="114" y="111" font-size="8.8" font-weight="700" letter-spacing="0.45" fill="{t.accent_text}">CIBC  &#xB7;  DATA SCIENTIST</text>
+      <text x="114" y="127" font-size="9.8" font-weight="500" fill="{t.secondary}">250+ SAS/SQL vars (10+ CIW tables)</text>
+      <text x="114" y="140" font-size="9.4" fill="{t.muted}">SHAP credit models &#xB7; Live Tableau BI</text>
+      <circle cx="337" cy="107" r="6.2" fill="{t.accent_soft}" stroke="{t.accent_text}" stroke-width="0.9"/>
+      <path d="M334.2 107.2 L336.2 109.2 L340 105" fill="none" stroke="{t.accent_text}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Seal 02: Accenture -->
+    <g>
+      <rect class="docket-a" x="24" y="153" width="326" height="53" rx="4" fill="{t.elevated}" stroke="{t.rule}" stroke-width="1.15"/>
+      <rect x="24.5" y="153.5" width="80" height="52" rx="3.5" fill="{t.teal_soft}"/>
+      <line x1="104.5" y1="153.5" x2="104.5" y2="205.5" stroke="{t.rule}" stroke-width="1"/>
+      <text class="serif" x="64.5" y="181" text-anchor="middle" font-size="22" font-weight="600" fill="{t.ink}">+60%</text>
+      <text class="mono" x="64.5" y="197" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="0.4" fill="{t.teal}">RECALL</text>
+      <text class="mono" x="114" y="170" font-size="8.8" font-weight="700" letter-spacing="0.45" fill="{t.teal}">ACCENTURE  &#xB7;  ML ENGINEER</text>
+      <text x="114" y="186" font-size="9.8" font-weight="500" fill="{t.secondary}">Detection recall across 10+ sources</text>
+      <text x="114" y="199" font-size="9.4" fill="{t.muted}">~$3K/mo AWS saved &#xB7; +50% velocity</text>
+      <circle cx="337" cy="166" r="6.2" fill="{t.teal_soft}" stroke="{t.teal}" stroke-width="0.9"/>
+      <path d="M334.2 166.2 L336.2 168.2 L340 164" fill="none" stroke="{t.teal}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Seal 03: Toronto Open Data Awards 2025 -->
+    <g>
+      <rect class="docket-b" x="24" y="212" width="326" height="53" rx="4" fill="{t.elevated}" stroke="{t.rule}" stroke-width="1.15"/>
+      <rect x="24.5" y="212.5" width="80" height="52" rx="3.5" fill="{amber_soft}"/>
+      <line x1="104.5" y1="212.5" x2="104.5" y2="264.5" stroke="{t.rule}" stroke-width="1"/>
+      <text class="serif" x="64.5" y="240" text-anchor="middle" font-size="22" font-weight="600" fill="{t.ink}">2025</text>
+      <text class="mono" x="64.5" y="256" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="0.4" fill="{t.amber}">AWARD</text>
+      <text class="mono" x="114" y="229" font-size="8.6" font-weight="700" letter-spacing="0.3" fill="{t.amber}">TORONTO OPEN DATA AWARDS</text>
+      <text x="114" y="245" font-size="9.6" font-weight="500" fill="{t.secondary}">Hon. Mention &#xB7; ckan-mcp-server</text>
+      <text x="114" y="258" font-size="9.4" fill="{t.muted}">TOtheData &#xB7; {ckan_packages:,} pkgs &#xB7; {escape(rows_short)} rows</text>
+      <circle cx="337" cy="225" r="6.2" fill="{amber_soft}" stroke="{t.amber}" stroke-width="0.9"/>
+      <path d="M334.2 225.2 L336.2 227.2 L340 223" fill="none" stroke="{t.amber}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Seal 04: UBC MBAN & Quant -->
+    <g>
+      <rect class="docket-b" x="24" y="271" width="326" height="53" rx="4" fill="{t.elevated}" stroke="{t.rule}" stroke-width="1.15"/>
+      <rect x="24.5" y="271.5" width="80" height="52" rx="3.5" fill="{slate_soft}"/>
+      <line x1="104.5" y1="271.5" x2="104.5" y2="323.5" stroke="{t.rule}" stroke-width="1"/>
+      <text class="serif" x="64.5" y="299" text-anchor="middle" font-size="22" font-weight="600" fill="{t.ink}">3.8</text>
+      <text class="mono" x="64.5" y="315" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="0.4" fill="{t.slate}">MBAN</text>
+      <text class="mono" x="114" y="288" font-size="8.6" font-weight="700" letter-spacing="0.35" fill="{t.slate}">UBC SAUDER MBAN  &#xB7;  QUANT</text>
+      <text x="114" y="304" font-size="9.6" font-weight="500" fill="{t.secondary}">Freight Flow 4.73% 6-mo MAPE</text>
+      <text x="114" y="317" font-size="9.2" fill="{t.muted}">BAB +8.51%/yr 96-yr &#xB7; IRJET 26.87 dB</text>
+      <circle cx="337" cy="284" r="6.2" fill="{slate_soft}" stroke="{t.slate}" stroke-width="0.9"/>
+      <path d="M334.2 284.2 L336.2 286.2 L340 282" fill="none" stroke="{t.slate}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Left Docket Footer -->
+    <circle class="live-dot" cx="29" cy="341" r="2.8" fill="{t.teal}"/>
+    <text class="mono" x="38" y="344" font-size="8.5" letter-spacing="0.45" fill="{t.muted}">4/4 SEALS VERIFIED &#xB7; {active_strs:,} LIVE STRS &#xB7; 0 UNVERIFIED</text>
+
+    <!-- RIGHT STAGE: MACHINED THERMAL AUDIT PRINTER & LIVE FEEDING SLIPS -->
+    <rect x="368" y="44" width="508" height="304" rx="6" fill="{desk}" stroke="{t.rule}" stroke-width="1"/>
+    <rect x="369" y="45" width="506" height="302" rx="5.5" fill="url(#desk-grid)" opacity="0.75"/>
+
+    <!-- Machined printer head bezel (high contrast in both Light and Dark) -->
+    <rect x="378" y="50" width="488" height="30" rx="4.5" fill="url(#printer-bezel)" stroke="{t.rule_strong}" stroke-width="1"/>
+    <line x1="382" y1="51.5" x2="862" y2="51.5" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="0.8"/>
+    <text class="mono" x="392" y="64.5" font-size="8.6" font-weight="600" letter-spacing="0.85" fill="#F4F3EE">AUDIT-PRINT R-321  &#xB7;  THERMAL FEED</text>
+
+    <!-- Bright machined LEDs with collars -->
+    <circle cx="754" cy="61.5" r="4.0" fill="#141518" stroke="#7A7C84" stroke-width="0.8"/>
+    <circle class="led-feed" cx="754" cy="61.5" r="2.8" fill="{led_feed_col}"/>
+    <text class="mono" x="762" y="64.5" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#F4F3EE">FEED</text>
+
+    <circle cx="808" cy="61.5" r="4.0" fill="#141518" stroke="#7A7C84" stroke-width="0.8"/>
+    <circle class="led-seal" cx="808" cy="61.5" r="2.8" fill="{led_seal_col}"/>
+    <text class="mono" x="816" y="64.5" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#F4F3EE">SEAL</text>
+
+    <!-- Recessed brass-lipped paper exit chute -->
+    <rect x="396" y="70" width="452" height="8" rx="2" fill="{printer_chute}"/>
+    <line x1="398" y1="77.5" x2="846" y2="77.5" stroke="{t.accent_fill}" stroke-width="1.4" opacity="0.95"/>
+    <rect class="thermal-head" x="404" y="75.4" width="436" height="2.4" fill="{t.accent_fill}"/>
+    <line class="tear-flash" x1="404" y1="78.5" x2="840" y2="78.5" stroke="#FFFFFF" stroke-width="1.4" stroke-dasharray="6 4"/>
+
+    <!-- Animated Slips clipped cleanly below brass chute -->
+    <g class="animated-stage" clip-path="url(#paper-slot-clip)">
+      <g transform="translate(0 77)">
+
+        <!-- SLIP A: Batch 01 / 02 (Enterprise: CIBC + Accenture) -->
+        <g class="slip-a">
+          <polygon points="{shadow_poly}" fill="{paper_shadow}" opacity="0.32"/>
+          <polygon points="{slip_poly}" fill="{paper}" stroke="{paper_edge}" stroke-width="0.9"/>
+
+          <text class="mono" x="{x0 + 18:.1f}" y="23" font-size="9.6" font-weight="700" letter-spacing="0.85" fill="{t.ink}">PUBLIC AUDIT RECEIPT</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="23" text-anchor="end" font-size="8.8" font-weight="700" letter-spacing="0.5" fill="{t.accent_text}">BATCH 01/02 &#xB7; #R-321</text>
+          <text class="mono" x="{x0 + 18:.1f}" y="36" font-size="8.5" letter-spacing="0.35" fill="{t.muted}">ENTERPRISE RISK, BI &amp; ML &#xB7; TORONTO, ON</text>
+          <line x1="{x0 + 18:.1f}" y1="43" x2="{x0 + w - 18:.1f}" y2="43" stroke="{t.rule_strong}" stroke-width="1" stroke-dasharray="3 2"/>
+
+          <text class="mono" x="{x0 + 18:.1f}" y="58" font-size="9.0" font-weight="700" letter-spacing="0.55" fill="{t.accent_text}">01. CIBC  //  DATA SCIENTIST</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="58" text-anchor="end" font-size="8.5" fill="{t.muted}">TORONTO, ON</text>
+
+          <text class="mono" x="{x0 + 18:.1f}" y="75" font-size="9.6" fill="{t.secondary}">Client Records Modeled</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="75" text-anchor="end" font-size="10.0" font-weight="700" fill="{t.ink}">14,000,000</text>
+          <text class="mono" x="{x0 + 18:.1f}" y="91" font-size="9.6" fill="{t.secondary}">SAS / SQL Feature Store</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="91" text-anchor="end" font-size="9.8" font-weight="700" fill="{t.ink}">250+ VARS</text>
+          <text class="mono" x="{x0 + 18:.1f}" y="107" font-size="9.6" fill="{t.secondary}">Credit Models &amp; BI Feed</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="107" text-anchor="end" font-size="9.6" font-weight="700" fill="{t.ink}">SHAP + TABLEAU</text>
+
+          <line x1="{x0 + 18:.1f}" y1="117" x2="{x0 + w - 18:.1f}" y2="117" stroke="{t.rule}" stroke-width="0.9"/>
+
+          <text class="mono" x="{x0 + 18:.1f}" y="133" font-size="9.0" font-weight="700" letter-spacing="0.55" fill="{t.teal}">02. ACCENTURE  //  ML ENGINEER</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="133" text-anchor="end" font-size="8.5" fill="{t.muted}">10+ SOURCES</text>
+
+          <text class="mono" x="{x0 + 18:.1f}" y="150" font-size="9.6" fill="{t.secondary}">Sensitive-Data Detection</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="150" text-anchor="end" font-size="10.0" font-weight="700" fill="{t.teal}">+60% RECALL</text>
+          <text class="mono" x="{x0 + 18:.1f}" y="166" font-size="9.6" fill="{t.secondary}">AWS Cloud Cost Saved</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="166" text-anchor="end" font-size="9.8" font-weight="700" fill="{t.ink}">~$3K / MO</text>
+          <text class="mono" x="{x0 + 18:.1f}" y="182" font-size="9.6" fill="{t.secondary}">8-Person Team Delivery</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="182" text-anchor="end" font-size="9.8" font-weight="700" fill="{t.ink}">+50% VELOCITY</text>
+
+          <line x1="{x0 + 18:.1f}" y1="194" x2="{x0 + w - 18:.1f}" y2="194" stroke="{t.rule_strong}" stroke-width="1.2"/>
+          <rect x="{x0 + 18:.1f}" y="201" width="{w - 36:.1f}" height="24" rx="3" fill="{paper_tint}"/>
+          <text class="mono" x="{x0 + 28:.1f}" y="216.5" font-size="9.0" font-weight="700" letter-spacing="0.5" fill="{t.ink}">SUBTOTAL (ENTERPRISE)</text>
+          <text class="mono" x="{x0 + w - 28:.1f}" y="216.5" text-anchor="end" font-size="9.2" font-weight="700" fill="{t.teal}">100% AUDITED</text>
+          <text class="mono" x="{x0 + w / 2:.1f}" y="237" text-anchor="middle" font-size="8.5" letter-spacing="0.5" fill="{t.muted}">TEAR LINE &#xB7; NEXT: CIVIC AWARD &amp; QUANT</text>
+
+          <!-- Top-to-bottom thermal print reveal shutter -->
+          <g clip-path="url(#slip-inner-clip)">
+            <g class="curtain-a">
+              <rect x="{x0 + 1:.1f}" y="0" width="{w - 2:.1f}" height="248" fill="{paper}"/>
+              <line x1="{x0 + 14:.1f}" y1="0" x2="{x0 + w - 14:.1f}" y2="0" stroke="{t.accent_fill}" stroke-width="2" opacity="0.88"/>
+            </g>
+          </g>
+
+          <!-- Physical terracotta rubber stamp 1 -->
+          <g transform="translate(658 84) rotate(-7)">
+            <g class="stamp-a1">
+              <rect x="-78" y="-17.5" width="156" height="35" rx="3" fill="{t.accent_fill}" fill-opacity="{stamp_opacity}" stroke="{t.accent_text}" stroke-width="2.0"/>
+              <rect x="-74" y="-13.5" width="148" height="27" rx="1.5" fill="none" stroke="{t.accent_text}" stroke-width="0.85" stroke-dasharray="3 1.5"/>
+              <text class="mono" x="0" y="-1.5" text-anchor="middle" font-size="9.4" font-weight="700" letter-spacing="0.7" fill="{t.accent_text}">AUDITED &#xB7; CIBC 14M</text>
+              <text class="mono" x="0" y="10.5" text-anchor="middle" font-size="8.5" font-weight="600" letter-spacing="0.4" fill="{t.accent_text}">SHAP &#xB7; 250+ VARS</text>
+            </g>
+          </g>
+
+          <!-- Physical civic teal rubber stamp 2 -->
+          <g transform="translate(654 166) rotate(5)">
+            <g class="stamp-a2">
+              <rect x="-82" y="-17.5" width="164" height="35" rx="17.5" fill="{t.teal}" fill-opacity="{stamp_opacity}" stroke="{t.teal}" stroke-width="1.95"/>
+              <rect x="-78" y="-13.5" width="156" height="27" rx="13.5" fill="none" stroke="{t.teal}" stroke-width="0.85" stroke-dasharray="2.5 1.5"/>
+              <text class="mono" x="0" y="-1.5" text-anchor="middle" font-size="9.2" font-weight="700" letter-spacing="0.5" fill="{t.teal}">VERIFIED +60% RECALL</text>
+              <text class="mono" x="0" y="10.5" text-anchor="middle" font-size="8.5" font-weight="600" letter-spacing="0.35" fill="{t.teal}">ACCENTURE &#xB7; ~$3K/MO</text>
+            </g>
+          </g>
+        </g>
+
+        <!-- SLIP B: Batch 02 / 02 (Civic Award, Live CKAN Atlas, Quant & Barcode) -->
+        <g class="slip-b">
+          <polygon points="{shadow_poly}" fill="{paper_shadow}" opacity="0.32"/>
+          <polygon points="{slip_poly}" fill="{paper}" stroke="{paper_edge}" stroke-width="0.9"/>
+
+          <text class="mono" x="{x0 + 18:.1f}" y="23" font-size="9.6" font-weight="700" letter-spacing="0.85" fill="{t.ink}">PUBLIC AUDIT RECEIPT</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="23" text-anchor="end" font-size="8.8" font-weight="700" letter-spacing="0.5" fill="{t.amber}">BATCH 02/02 &#xB7; #R-321</text>
+          <text class="mono" x="{x0 + 18:.1f}" y="36" font-size="8.5" letter-spacing="0.35" fill="{t.muted}">CIVIC AWARD, LIVE CKAN &amp; QUANT MODELS</text>
+          <line x1="{x0 + 18:.1f}" y1="43" x2="{x0 + w - 18:.1f}" y2="43" stroke="{t.rule_strong}" stroke-width="1" stroke-dasharray="3 2"/>
+
+          <text class="mono" x="{x0 + 18:.1f}" y="57" font-size="8.9" font-weight="700" letter-spacing="0.45" fill="{t.amber}">03. TORONTO OPEN DATA AWARDS 2025</text>
+
+          <text class="mono" x="{x0 + 18:.1f}" y="72" font-size="9.5" fill="{t.secondary}">Honorable Mention</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="72" text-anchor="end" font-size="9.5" font-weight="700" fill="{t.ink}">ckan-mcp-server</text>
+          <text class="mono" x="{x0 + 18:.1f}" y="87" font-size="9.5" fill="{t.secondary}">TOtheData Live CKAN</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="87" text-anchor="end" font-size="9.5" font-weight="700" fill="{t.ink}">{ckan_packages:,} PKGS / {published_studies} STUDIES</text>
+          <text class="mono" x="{x0 + 18:.1f}" y="102" font-size="9.5" fill="{t.secondary}">Audited Civic Corpus</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="102" text-anchor="end" font-size="9.6" font-weight="700" fill="{t.accent_text}">{escape(rows_short)} · {active_strs:,} STRs</text>
+
+          <line x1="{x0 + 18:.1f}" y1="111" x2="{x0 + w - 18:.1f}" y2="111" stroke="{t.rule}" stroke-width="0.9"/>
+
+          <text class="mono" x="{x0 + 18:.1f}" y="125" font-size="8.9" font-weight="700" letter-spacing="0.45" fill="{t.slate}">04. UBC SAUDER MBAN  //  QUANT &amp; ML</text>
+
+          <text class="mono" x="{x0 + 18:.1f}" y="140" font-size="9.5" fill="{t.secondary}">UBC MBAN · Freight Flow</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="140" text-anchor="end" font-size="9.5" font-weight="700" fill="{t.ink}">3.8/4.0 · 4.73% MAPE</text>
+          <text class="mono" x="{x0 + 18:.1f}" y="155" font-size="9.5" fill="{t.secondary}">Betting Against Beta</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="155" text-anchor="end" font-size="9.5" font-weight="700" fill="{t.teal}">+8.51%/YR (96-YR)</text>
+          <text class="mono" x="{x0 + 18:.1f}" y="170" font-size="9.5" fill="{t.secondary}">IRJET Peer-Reviewed GAN</text>
+          <text class="mono" x="{x0 + w - 18:.1f}" y="170" text-anchor="end" font-size="9.5" font-weight="700" fill="{t.ink}">26.87 dB PSNR</text>
+
+          <line x1="{x0 + 18:.1f}" y1="179" x2="{x0 + w - 18:.1f}" y2="179" stroke="{t.rule_strong}" stroke-width="1.2"/>
+          <rect x="{x0 + 18:.1f}" y="183" width="{w - 36:.1f}" height="18" rx="2.5" fill="{t.accent_soft}"/>
+          <text class="mono" x="{x0 + 28:.1f}" y="195.5" font-size="9.0" font-weight="700" letter-spacing="0.7" fill="{t.accent_text}">UNVERIFIED CLAIMS</text>
+          <text class="mono" x="{x0 + w - 28:.1f}" y="195.5" text-anchor="end" font-size="9.8" font-weight="700" fill="{t.accent_text}">0.00</text>
+
+          <!-- Single-path Code-128 Vector Barcode -->
+          <path d="{barcode_b}" fill="{t.ink}" opacity="0.92"/>
+          <text class="mono" x="{x0 + w / 2:.1f}" y="236" text-anchor="middle" font-size="8.6" letter-spacing="1.6" fill="{t.muted}">TOTHEDATA.ORG  &#xB7;  RUCHIR321</text>
+
+          <!-- Top-to-bottom thermal print reveal shutter (prints header -> awards -> quant -> barcode last) -->
+          <g clip-path="url(#slip-inner-clip)">
+            <g class="curtain-b">
+              <rect x="{x0 + 1:.1f}" y="0" width="{w - 2:.1f}" height="248" fill="{paper}"/>
+              <line x1="{x0 + 14:.1f}" y1="0" x2="{x0 + w - 14:.1f}" y2="0" stroke="{t.teal}" stroke-width="2" opacity="0.88"/>
+            </g>
+          </g>
+
+          <!-- Physical circular terracotta civic award stamp (r=34, all text >= 8.5px) -->
+          <g transform="translate(658 80) rotate(-8)">
+            <g class="stamp-b1">
+              <circle cx="0" cy="0" r="34" fill="{t.accent_fill}" fill-opacity="{stamp_opacity}" stroke="{t.accent_text}" stroke-width="2.0"/>
+              <circle cx="0" cy="0" r="29.5" fill="none" stroke="{t.accent_text}" stroke-width="0.85" stroke-dasharray="3 1.5"/>
+              <line x1="-24" y1="-8.5" x2="24" y2="-8.5" stroke="{t.accent_text}" stroke-width="0.8"/>
+              <line x1="-24" y1="8.5" x2="24" y2="8.5" stroke="{t.accent_text}" stroke-width="0.8"/>
+              <text class="mono" x="0" y="-12.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="{t.accent_text}">TORONTO</text>
+              <text class="mono" x="0" y="3.2" text-anchor="middle" font-size="8.8" font-weight="700" fill="{t.accent_text}">OPEN DATA</text>
+              <text class="mono" x="0" y="19.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="{t.accent_text}">2025 AWARD</text>
+            </g>
+          </g>
+        </g>
+
+      </g>
+      <!-- Realistic chute overhang shadow on emerging paper -->
+      <rect x="402" y="77" width="440" height="11" fill="url(#chute-shadow)"/>
+    </g>
+
+    <!-- Static reduced-motion complete archival receipt (both Enterprise + Civic/Quant + seated seal + barcode) -->
+    <g class="static-fallback" clip-path="url(#paper-slot-clip)">
+      <polygon points="{static_poly}" fill="{paper}" stroke="{paper_edge}" stroke-width="0.9"/>
+      <text class="mono" x="422" y="105" font-size="9.6" font-weight="700" letter-spacing="0.85" fill="{t.ink}">PUBLIC AUDIT RECEIPT</text>
+      <rect x="698" y="92" width="124" height="19" rx="2.5" fill="{t.accent_fill}" fill-opacity="{stamp_opacity}" stroke="{t.accent_text}" stroke-width="1.3"/>
+      <text class="mono" x="760" y="104.5" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="0.5" fill="{t.accent_text}">AUDITED &#xB7; 2025</text>
+      <line x1="422" y1="116" x2="822" y2="116" stroke="{t.rule_strong}" stroke-width="1" stroke-dasharray="3 2"/>
+
+      <text class="mono" x="422" y="134" font-size="9.4" fill="{t.secondary}">CIBC Data Scientist</text>
+      <text class="mono" x="822" y="134" text-anchor="end" font-size="9.4" font-weight="700" fill="{t.ink}">14M &#xB7; 250+ VARS &#xB7; SHAP &#xB7; BI</text>
+      <text class="mono" x="422" y="153" font-size="9.4" fill="{t.secondary}">Accenture ML Engineer</text>
+      <text class="mono" x="822" y="153" text-anchor="end" font-size="9.4" font-weight="700" fill="{t.teal}">+60% RECALL &#xB7; ~$3K/MO &#xB7; +50%</text>
+      <text class="mono" x="422" y="172" font-size="9.4" fill="{t.secondary}">Toronto Open Data 2025</text>
+      <text class="mono" x="822" y="172" text-anchor="end" font-size="9.4" font-weight="700" fill="{t.amber}">HON. MENTION &#xB7; ckan-mcp-server</text>
+      <text class="mono" x="422" y="191" font-size="9.4" fill="{t.secondary}">TOtheData Live CKAN</text>
+      <text class="mono" x="822" y="191" text-anchor="end" font-size="9.4" font-weight="700" fill="{t.ink}">{ckan_packages:,} PKGS &#xB7; {escape(rows_short)} &#xB7; {active_strs:,} STRs</text>
+      <text class="mono" x="422" y="210" font-size="9.4" fill="{t.secondary}">UBC MBAN &#xB7; Freight &#xB7; BAB</text>
+      <text class="mono" x="822" y="210" text-anchor="end" font-size="9.4" font-weight="700" fill="{t.ink}">3.8 &#xB7; 4.73% MAPE &#xB7; +8.51%/YR</text>
+      <text class="mono" x="422" y="229" font-size="9.4" fill="{t.secondary}">IRJET Peer-Reviewed GAN</text>
+      <text class="mono" x="822" y="229" text-anchor="end" font-size="9.4" font-weight="700" fill="{t.ink}">26.87 dB PSNR</text>
+
+      <line x1="422" y1="242" x2="822" y2="242" stroke="{t.rule_strong}" stroke-width="1.1"/>
+      <rect x="422" y="250" width="400" height="22" rx="3" fill="{t.accent_soft}"/>
+      <text class="mono" x="432" y="264.5" font-size="9.2" font-weight="700" fill="{t.accent_text}">UNVERIFIED CLAIMS</text>
+      <text class="mono" x="812" y="264.5" text-anchor="end" font-size="9.8" font-weight="700" fill="{t.accent_text}">0.00</text>
+      <path d="{barcode_static}" fill="{t.ink}" opacity="0.92"/>
+      <text class="mono" x="622" y="321" text-anchor="middle" font-size="8.6" letter-spacing="1.6" fill="{t.muted}">TOTHEDATA.ORG  &#xB7;  RUCHIR321</text>
+    </g>
+
+    <!-- Outer crisp border -->
+    <rect x="0.5" y="0.5" width="899" height="359" rx="10" fill="none" stroke="{t.rule}" stroke-width="1"/>
+  </g>
+</svg>
+"""
+    assert_github_svg_safe(svg)
+    return svg
+
+
 def render_telemetry_svg(
     cache: dict[str, Any],
     theme: Theme,
     *,
     fonts: dict[str, str] | None = None,
 ) -> str:
-    """Render Plate 02: Kinetic 3-Lens Telemetry & Audited Model Proof Deck (900x290)."""
+    """Render Plate 03: Kinetic 3-Lens Telemetry & Audited Model Proof Deck (900x290)."""
     gh = cache["github"]
     civic = cache["civic_atlas"]
     t = theme
@@ -1355,7 +1923,7 @@ def render_telemetry_svg(
   <line x1="1" y1="38.5" x2="899" y2="38.5" stroke="{t.rule}"/>
 
   <!-- Persistent top telemetry rail -->
-  <text class="mono rail" x="24" y="23"><tspan fill="{t.accent_text}" font-weight="700">PLATE 02</tspan>  &#xB7;  KINETIC TELEMETRY DECK</text>
+  <text class="mono rail" x="24" y="23"><tspan fill="{t.accent_text}" font-weight="700">PLATE 03</tspan>  &#xB7;  KINETIC TELEMETRY DECK</text>
   <text class="mono rail-stat" x="286" y="23">{total_contributions:,} CONTRIBUTIONS  &#xB7;  {active_days}D ACTIVE  &#xB7;  {active_streak}D STREAK</text>
   <rect x="718" y="9" width="162" height="20" rx="10" fill="{t.teal_soft}"/>
   <circle class="pulse" cx="731" cy="19" r="3.4" fill="{t.teal}"/>
@@ -1604,8 +2172,10 @@ def generate_all(
     assets_dir.mkdir(parents=True, exist_ok=True)
     for theme_name, theme in THEMES.items():
         header_svg = render_header_svg(cache, theme, atlas_geo=atlas_geo, fonts=fonts)
+        receipt_svg = render_receipt_svg(cache, theme, fonts=fonts)
         telemetry_svg = render_telemetry_svg(cache, theme, fonts=fonts)
         (assets_dir / f"header-{theme_name}.svg").write_text(header_svg, encoding="utf-8")
+        (assets_dir / f"receipt-{theme_name}.svg").write_text(receipt_svg, encoding="utf-8")
         (assets_dir / f"telemetry-{theme_name}.svg").write_text(telemetry_svg, encoding="utf-8")
 
     readme_changed = False
