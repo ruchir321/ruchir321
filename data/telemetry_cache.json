@@ -12,38 +12,38 @@
     "zombie_pre2020_pct": 46.96
   },
   "github": {
-    "active_days": 151,
-    "active_streak": 54,
+    "active_days": 152,
+    "active_streak": 55,
     "languages": [
       {
         "name": "Python",
-        "share": 40.8
+        "share": 36.1
       },
       {
         "name": "Astro",
-        "share": 28.0
+        "share": 32.0
       },
       {
         "name": "TypeScript",
-        "share": 17.5
+        "share": 18.0
       },
       {
         "name": "JavaScript",
-        "share": 10.5
+        "share": 10.8
       },
       {
         "name": "MDX",
-        "share": 3.1
+        "share": 3.0
       }
     ],
     "peak_week": 1112,
     "public_repos": 23,
     "recent_commits": [
       {
-        "date": "2026-12-28",
+        "date": "2026-12-29",
         "repo": "ruchir321.github.io",
-        "title": "chore(seo): enable full git history in CI, brand civic OG cards, and...",
-        "url": "https://github.com/ruchir321/ruchir321.github.io/commit/7585f66"
+        "title": "fix(qa,a11y): restore SVG focus outlines, strip host typst path, and clean...",
+        "url": "https://github.com/ruchir321/ruchir321.github.io/commit/8c63d62"
       },
       {
         "date": "2026-12-27",
@@ -76,8 +76,8 @@
         "url": "https://github.com/ruchir321/world-bicycle-day/commit/bdb8609"
       }
     ],
-    "synced_date": "2026-12-28",
-    "total_contributions": 5293,
+    "synced_date": "2026-12-29",
+    "total_contributions": 5365,
     "weekly_totals": [
       5,
       0,
@@ -130,8 +130,8 @@
       1112,
       699,
       187,
-      209,
-      69
+      221,
+      129
     ],
     "window_start": "2025-12-28"
   },
@@ -163,7 +163,7 @@
     {
       "date": "2026-06-03",
       "kind": "Project",
-      "title": "Toronto Bike Theft & Rack Gap Atlas",
+      "title": "Toronto Bike Thefts & Bike Share Growth",
       "url": "https://tothedata.org/projects/world-bicycle-day/"
     },
     {
