@@ -12,8 +12,8 @@
     "zombie_pre2020_pct": 46.96
   },
   "github": {
-    "active_days": 152,
-    "active_streak": 55,
+    "active_days": 154,
+    "active_streak": 57,
     "languages": [
       {
         "name": "Python",
@@ -21,15 +21,15 @@
       },
       {
         "name": "Astro",
-        "share": 32.0
+        "share": 31.9
       },
       {
         "name": "TypeScript",
-        "share": 18.0
+        "share": 18.2
       },
       {
         "name": "JavaScript",
-        "share": 10.8
+        "share": 10.7
       },
       {
         "name": "MDX",
@@ -40,10 +40,10 @@
     "public_repos": 23,
     "recent_commits": [
       {
-        "date": "2026-12-29",
+        "date": "2026-12-30",
         "repo": "ruchir321.github.io",
-        "title": "fix(qa,a11y): restore SVG focus outlines, strip host typst path, and clean...",
-        "url": "https://github.com/ruchir321/ruchir321.github.io/commit/8c63d62"
+        "title": "Add FS01/RR01 shortlinks and WAE click logging to redirect worker",
+        "url": "https://github.com/ruchir321/ruchir321.github.io/commit/32964ce"
       },
       {
         "date": "2026-12-27",
@@ -76,8 +76,8 @@
         "url": "https://github.com/ruchir321/world-bicycle-day/commit/bdb8609"
       }
     ],
-    "synced_date": "2026-12-29",
-    "total_contributions": 5365,
+    "synced_date": "2026-12-31",
+    "total_contributions": 5470,
     "weekly_totals": [
       5,
       0,
@@ -128,10 +128,10 @@
       490,
       335,
       1112,
-      699,
-      187,
+      704,
+      189,
       221,
-      129
+      227
     ],
     "window_start": "2025-12-28"
   },

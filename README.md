@@ -58,7 +58,7 @@ Turning complex operational, financial, and civic datasets into auditable dashbo
 <!-- live-feed:start -->
 | Date | Track | Entry |
 | :--- | :--- | :--- |
-| `2026-12-29` | Code | [`ruchir321.github.io`](https://github.com/ruchir321/ruchir321.github.io/commit/8c63d62): fix(qa,a11y): restore SVG focus outlines, strip host typst path, and clean... |
+| `2026-12-30` | Code | [`ruchir321.github.io`](https://github.com/ruchir321/ruchir321.github.io/commit/32964ce): Add FS01/RR01 shortlinks and WAE click logging to redirect worker |
 | `2026-12-27` | Code | [`tothedata-open-data-lab`](https://github.com/ruchir321/tothedata-open-data-lab/commit/d40c979): chore(data): refresh Toronto CKAN lab data (557 packages, 8454 active STRs) |
 | `2026-12-27` | Code | [`ckan-mcp-server`](https://github.com/ruchir321/ckan-mcp-server/commit/7e151f3): Merged PR #7: pr6 local hybrid rerank |
 | `2026-12-25` | Civic Audit | [EP04: The 1987 Zombie Permit Tower](https://tothedata.org/episodes/ep04-1987-zombie-permits/) |
